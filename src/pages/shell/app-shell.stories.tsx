@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import type { RouterSession } from '@/app/router-context';
 import { AppShell } from './app-shell';
 
@@ -50,10 +50,16 @@ export const FluxoDeCompraVisitante: Story = {
     await h1(canvas, 'Carrinho de NFTs');
 
     await userEvent.click(canvas.getByRole('link', { name: 'Conectar e finalizar' }));
-    await h1(canvas, 'Entrar');
-    await expect(
-      canvas.getByRole('link', { name: 'Novo na Kurio? Crie uma conta' }),
-    ).toHaveAttribute('href', '/cadastro?redirect=%2Fcheckout%2Fpagamento');
+    // Guard: login (diálogo sobre a Início) guardando o destino.
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 4000 });
+    await expect(dialog).toHaveAccessibleName('Entrar');
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'E-mail' }), 'ana@kurio.dev');
+    await userEvent.type(
+      within(dialog).getByLabelText(/^Senha/, { selector: 'input' }),
+      'Kurio@2026',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Entrar' }));
+    await h1(canvas, 'Pagamento');
   },
 };
 

@@ -8,26 +8,28 @@ import * as announceModule from '@/lib/announce';
 import { createTestQueryClient } from '@/test/query-client';
 import { loginAs } from '@/test/mock-auth';
 import { server } from '@/test/msw-server';
+import type { AuthResponse } from '@/contracts';
 import { createAppRouter } from './router';
-import type { RouterSession } from './router-context';
+import { SessionProvider } from './session-provider';
+import { createSessionRuntime } from './session-runtime';
 
-async function renderAt(path: string, session?: RouterSession) {
+async function renderAt(path: string, initialAuth?: AuthResponse) {
   const queryClient = createTestQueryClient();
   const history = createMemoryHistory({ initialEntries: [path] });
-  const router = createAppRouter(queryClient, { history, session });
+  const router = createAppRouter(queryClient, { history });
+  const runtime = createSessionRuntime({ queryClient, router, initialAuth });
   render(
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <SessionProvider runtime={runtime}>
+        <RouterProvider router={router} />
+      </SessionProvider>
     </QueryClientProvider>,
   );
   await waitFor(() => expect(router.state.status).toBe('idle'));
-  return { router, user: userEvent.setup() };
+  return { router, runtime, user: userEvent.setup() };
 }
 
-async function authenticatedSession(): Promise<RouterSession> {
-  const auth = await loginAs('ana');
-  return { status: 'authenticated', user: auth.user };
-}
+const authenticatedSession = () => loginAs('ana');
 
 /** Search já validado pela rota atual (a URL guarda o texto cru). */
 function currentSearch(router: ReturnType<typeof createAppRouter>) {

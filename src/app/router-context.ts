@@ -2,11 +2,14 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { User } from '@/contracts';
 
 /**
- * Sessão vista pelo router (guards e header). A SPEC-09 fornece a sessão real;
- * até lá o app roda sempre como visitante.
+ * Sessão vista pelo router (guards e header), derivada do `SessionStore` pelo
+ * `SessionProvider`. `expired`: a sessão caiu durante o uso; o guard leva ao
+ * login com o aviso "Sua sessão expirou".
  */
 export type RouterSession =
-  { status: 'anonymous'; user: null } | { status: 'authenticated'; user: User };
+  | { status: 'anonymous'; user: null }
+  | { status: 'expired'; user: null }
+  | { status: 'authenticated'; user: User };
 
 export const ANONYMOUS_SESSION: RouterSession = { status: 'anonymous', user: null };
 

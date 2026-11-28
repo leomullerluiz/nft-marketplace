@@ -56,13 +56,29 @@ todas as verificações e publica `playwright-report/` e `coverage/` como artefa
 | `/`                                   | Início (catálogo: `?busca`, `colecoes`, `redes`, `min`, `max`, `aba`, `ordem`, `pagina`) | público      |
 | `/nft/:id`                            | Detalhe (`?edicao`)                                                                      | público      |
 | `/carrinho`                           | Carrinho                                                                                 | público      |
-| `/entrar`, `/cadastro`                | Login e cadastro (`?redirect`)                                                           | só deslogado |
+| `/entrar`, `/cadastro`                | Login e cadastro (`?redirect`, `?motivo=sessao-expirada`), com a Início ao fundo         | só deslogado |
 | `/checkout/pagamento`, `/pedidos/:id` | Pagamento e estado do pedido                                                             | privado      |
 | `/perfil`, `/carteiras`, `/favoritos` | Área de conta                                                                            | privado      |
 
-Rotas privadas sem sessão redirecionam para `/entrar?redirect=<destino>`. Rota inexistente mostra
+Rotas privadas sem sessão redirecionam para `/entrar?redirect=<destino>`. Em qualquer tela,
+`?auth=entrar` (ou `cadastro`) abre o diálogo de login sobre ela, como faz o botão Entrar do header.
+Rota inexistente mostra
 o 404; NFT ou pedido inexistente mostra a mensagem específica. O deploy (Vercel) usa
 `vercel.json`: `build:demo` e rewrite SPA, para acesso direto e refresh em qualquer rota.
+
+## Sessão
+
+- Login, cadastro e logout pelo diálogo (modal no desktop/tablet, tela cheia no mobile).
+- A sessão fica em `localStorage['kurio:session']` (`{ token, expiresAt, userId }`, nunca a senha)
+  e é validada com `GET /auth/session` antes das rotas carregarem, então sobrevive ao refresh.
+- Expiração pelo relógio (`expiresAt`) ou por 401: em tela pública aparece um aviso com "Entrar";
+  em tela privada vai para o login e volta para a mesma tela depois de entrar.
+- Sair, expirar ou entrar com outra conta limpa os dados privados, o carrinho e os rascunhos de
+  checkout de outra pessoa. Login e logout também valem entre abas.
+- Ao entrar, os itens do carrinho de visitante vão para o carrinho da conta.
+
+Token em `localStorage` é legível por JavaScript (risco em caso de XSS). Com backend real, o
+recomendado é cookie `httpOnly`; o MSW não emula esse cookie de forma realista.
 
 ## Testes E2E (Playwright)
 

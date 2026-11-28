@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { signUpSearchSchema } from '@/app/search-params';
 import { safeRedirect } from '@/lib/safe-redirect';
-import { SignUpPage } from '@/pages/placeholders';
+import { HomePage } from '@/pages/placeholders';
 
 export const Route = createFileRoute('/cadastro')({
   validateSearch: signUpSearchSchema,
@@ -12,10 +12,6 @@ export const Route = createFileRoute('/cadastro')({
   },
   head: () => ({ meta: [{ title: 'Criar conta — Kurio' }] }),
   staticData: { nav: null, mobileNav: false },
-  component: SignUpRoute,
+  // A Início fica ao fundo; o diálogo (AppShell) mostra o formulário.
+  component: HomePage,
 });
-
-function SignUpRoute() {
-  const { redirect: target } = Route.useSearch();
-  return <SignUpPage redirect={target} />;
-}

@@ -1,7 +1,8 @@
 /**
  * Ponte entre a camada HTTP (sem React) e o estado de sessão/carrinho.
- * A SPEC-09 conecta o provedor de sessão via `configureSessionBridge`; até lá,
- * não há token e o carrinho de visitante usa um uuid persistido.
+ * O `SessionController` (SPEC-09) conecta o token e a expiração via
+ * `configureSessionBridge`; sem ele, não há token. O carrinho de visitante usa
+ * um uuid persistido, renovado no logout e após juntar o carrinho no login.
  */
 import { createUuid } from '@/lib/ids';
 
@@ -31,6 +32,21 @@ function readOrCreateCartToken(): string {
 }
 
 let memoryCartToken: string | null = null;
+
+/**
+ * Novo carrinho de visitante: o carrinho anterior (já juntado ao do usuário ou
+ * de quem saiu) não aparece para a próxima pessoa no mesmo navegador.
+ */
+export function resetGuestCartToken(): string {
+  const token = createUuid();
+  try {
+    localStorage.setItem(CART_TOKEN_STORAGE_KEY, token);
+    memoryCartToken = null;
+  } catch {
+    memoryCartToken = token;
+  }
+  return token;
+}
 
 const defaultProvider: SessionBridgeProvider = {
   getToken: () => null,

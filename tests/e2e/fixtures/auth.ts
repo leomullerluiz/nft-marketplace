@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import type { AuthResponse } from '@/contracts';
+import { AuthPage } from '../pages/auth-page';
 import { USERS, type UserKey } from './users';
 
 /** Chave da sessão no navegador (contrato da SPEC-09). */
@@ -37,15 +38,12 @@ export async function loginViaApi(page: Page, user: UserKey): Promise<AuthRespon
 }
 
 /**
- * Login pela interface (`/entrar`), como o usuário faz. Usado nos testes do
- * próprio fluxo de autenticação; a tela real chega na SPEC-09.
+ * Login pela interface (`/entrar`), como o usuário faz: preenche o diálogo e
+ * espera sair do login (o app volta para `redirect`).
  */
 export async function loginViaUi(page: Page, user: UserKey, redirect?: string): Promise<void> {
-  const { email, password } = USERS[user];
-  const query = redirect ? `?redirect=${encodeURIComponent(redirect)}` : '';
-  await page.goto(`/entrar${query}`);
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  const auth = new AuthPage(page);
+  await auth.gotoLogin(redirect);
+  await auth.login(user);
   await expect(page).not.toHaveURL(/\/entrar/);
 }

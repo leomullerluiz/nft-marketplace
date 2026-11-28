@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isSafeRedirect, safeRedirect } from './safe-redirect';
 
 describe('isSafeRedirect', () => {
-  it.each(['/', '/carrinho', '/checkout/pagamento', '/perfil?aba=colecao#topo'])(
+  it.each(['/', '/carrinho', '/checkout/pagamento?x=1', '/perfil?aba=colecao#topo'])(
     'aceita %s',
     (value) => {
       expect(isSafeRedirect(value)).toBe(true);

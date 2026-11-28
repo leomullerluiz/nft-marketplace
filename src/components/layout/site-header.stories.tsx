@@ -32,9 +32,10 @@ export const LoggedOut: Story = {
       'aria-disabled',
       'true',
     );
+    // Abre o diálogo de login sobre a tela atual.
     await expect(canvas.getByRole('link', { name: 'Entrar' })).toHaveAttribute(
       'href',
-      '/entrar?redirect=%2F',
+      '/?auth=entrar&redirect=%2F',
     );
 
     await userEvent.type(canvas.getByRole('searchbox', { name: 'Buscar NFTs' }), 'ape{Enter}');

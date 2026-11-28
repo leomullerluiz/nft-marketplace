@@ -65,11 +65,11 @@ describe('SiteHeader', () => {
     expect(screen.getByText('99+')).toBeInTheDocument();
   });
 
-  it('visitante: Entrar guarda a tela atual como destino', async () => {
-    await renderHeader();
+  it('visitante: Entrar abre o diálogo sobre a tela atual e guarda o destino', async () => {
+    await renderHeader({}, '/nft/emerald-ape-042?edicao=1-50');
     expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute(
       'href',
-      '/entrar?redirect=%2Fnft%2Femerald-ape-042%3Fedicao%3D1-50',
+      '/nft/emerald-ape-042?edicao=1-50&auth=entrar&redirect=%2Fnft%2Femerald-ape-042%3Fedicao%3D1-50',
     );
   });
 

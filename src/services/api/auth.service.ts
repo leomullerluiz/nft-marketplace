@@ -17,10 +17,16 @@ export const authService = {
       .post('/auth/login', input)
       .then((r) => parseResponse(AuthResponseSchema, r.data, 'POST /auth/login')),
 
-  /** Recupera a sessão após refresh (401 se expirada). */
-  session: (signal?: AbortSignal): Promise<AuthResponse> =>
+  /**
+   * Recupera a sessão após refresh (401 se expirada). `token`: valida um token
+   * específico (sessão salva ou vinda de outra aba) em vez do atual.
+   */
+  session: (signal?: AbortSignal, token?: string): Promise<AuthResponse> =>
     http
-      .get('/auth/session', { signal })
+      .get('/auth/session', {
+        signal,
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      })
       .then((r) => parseResponse(AuthResponseSchema, r.data, 'GET /auth/session')),
 
   logout: (): Promise<void> => http.post('/auth/logout').then(() => undefined),

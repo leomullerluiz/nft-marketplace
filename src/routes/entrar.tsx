@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { loginSearchSchema } from '@/app/search-params';
 import { safeRedirect } from '@/lib/safe-redirect';
-import { LoginPage } from '@/pages/placeholders';
+import { HomePage } from '@/pages/placeholders';
 
 export const Route = createFileRoute('/entrar')({
   validateSearch: loginSearchSchema,
@@ -13,10 +13,6 @@ export const Route = createFileRoute('/entrar')({
   },
   head: () => ({ meta: [{ title: 'Entrar — Kurio' }] }),
   staticData: { nav: null, mobileNav: false },
-  component: LoginRoute,
+  // A Início fica ao fundo; o diálogo (AppShell) mostra o formulário.
+  component: HomePage,
 });
-
-function LoginRoute() {
-  const { redirect: target, motivo } = Route.useSearch();
-  return <LoginPage redirect={target} sessionExpired={motivo === 'sessao-expirada'} />;
-}

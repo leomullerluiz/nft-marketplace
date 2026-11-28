@@ -125,3 +125,22 @@ Avatar (ou iniciais) + `DropdownMenu`: Meu perfil, Carteiras, Favoritos, Sair. "
 - [ ] Nenhum dado privado de um usuário visível para outro (testado).
 - [ ] Senha nunca persistida no cliente; no mock só hash.
 - [ ] `AuthDialog` com foco preso e retorno de foco.
+
+## Notas de implementação (28/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Estrutura | `facades/session`: `session-store` (estados + timer), `session-controller` (fluxos), `clear-private-session`, `useSessionFacade`; `app/session-runtime` liga ao router (`SessionNavigator`) e `app/session-provider` envolve o `RouterProvider` | Controller testável sem React nem router; o router só recebe `context.session` |
+| Bootstrap | O `SessionProvider` só monta o router depois de ligar a ponte HTTP e validar a sessão salva | Guards e primeiras requisições já veem a sessão certa; sem token salvo não há espera |
+| Rede no bootstrap | 401 limpa a sessão; erro de rede segue como visitante sem apagar | Uma falha momentânea não desloga a pessoa no próximo refresh |
+| Guard | `RouterSession` ganhou `expired`: `_auth` redireciona com `motivo=sessao-expirada` | A mesma reavaliação (`router.invalidate`) cobre expiração por timer, 401 e outra aba |
+| `login()`/`register()` | Devolvem `{ ok, error }` em vez de lançar; `error.fieldErrors` já vem como `{ campo: mensagem }` | O formulário mostra o erro e move o foco sem `try/catch` na UI |
+| Cancelamento na limpeza | Cancela só `['private']`, `['cart']` e `['session']`, não todas as queries | Cancelar uma query pública na primeira carga a deixaria parada em "carregando" |
+| Socket (`resetSession`) | `onPrivateSessionReset(handler)`: a SPEC-16 registra o reset do socket | O cliente de tempo real ainda não existe; a limpeza já chama quem estiver registrado |
+| Rascunhos de checkout | Logout remove todos; expiração mantém só os de quem expirou; login remove os de outros usuários | O mesmo usuário recupera o pagamento; ninguém vê o rascunho de outra pessoa |
+| Merge do carrinho | Consulta o carrinho de visitante em paralelo ao login (não usa cache) e junta se houver itens | O cache pode estar desatualizado (outra aba); falha no merge não impede o login |
+| 401 com token antigo | O interceptor avisa a expiração com o token que a requisição enviou | Achado nos testes de multi-aba: validar o token de outra aba derrubava a sessão atual |
+| Header "Entrar" | Abre `?auth=entrar&redirect=<tela>` sobre a tela atual; `/entrar` e `/cadastro` mostram a Início ao fundo | Como no Figma (modal sobre a página); o diálogo fica no `AppShell`, então trocar de aba não o remonta |
+| Fechar em `/entrar` | Volta no histórico (ou vai para `/` em acesso direto), não para `redirect` | Se `redirect` for privado, fechar levaria de novo ao login |
+| Foco | Ao abrir: primeiro campo no desktop, título no mobile; ao fechar, volta para quem abriu | Aberto pela URL, sem `DialogTrigger`, o Radix não devolveria o foco; no mobile evita abrir o teclado virtual sem pedido |
+| E2E §9.11 (eventos de pedido) | Verificado: sessão de ana revogada, header, carrinho e storage sem dados de ana após trocar para bruno. Eventos de pedido de ana não chegarem a bruno fica para a SPEC-16/18 | O app ainda não tem cliente de socket nem pedidos |

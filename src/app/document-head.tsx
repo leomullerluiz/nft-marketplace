@@ -59,7 +59,8 @@ export function useDocumentHead(): void {
 
 /**
  * Após navegar para outra página (não em mudança só de search params), move o
- * foco para o `<h1>` do conteúdo e anuncia o novo título.
+ * foco para o `<h1>` do conteúdo e anuncia o novo título. Com um diálogo
+ * aberto (ex.: `/entrar`), o foco fica no diálogo e só o título é anunciado.
  */
 export function useRouteFocus(): void {
   const router = useRouter();
@@ -68,8 +69,9 @@ export function useRouteFocus(): void {
       router.subscribe('onResolved', (event) => {
         if (!event.fromLocation || !event.pathChanged) return;
         requestAnimationFrame(() => {
+          const dialogOpen = document.querySelector('[role="dialog"][data-state="open"]');
           const heading = document.querySelector<HTMLElement>('#conteudo h1');
-          if (heading) {
+          if (heading && !dialogOpen) {
             if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
             heading.focus();
           }

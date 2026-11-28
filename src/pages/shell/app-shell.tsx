@@ -1,12 +1,16 @@
 import { Outlet, useNavigate, useRouteContext, useRouterState } from '@tanstack/react-router';
 import { useDocumentHead, useRouteFocus } from '@/app/document-head';
+import { AUTH_DIALOGS } from '@/app/search-params';
 import { SkipLink } from '@/components/layout/basics';
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { useCartCount } from '@/facades/cart';
 import { useNewsletterFacade } from '@/facades/newsletter';
+import { useSessionFacade } from '@/facades/session';
+import { withoutAuthParams } from '@/lib/auth-href';
 import { cn } from '@/lib/utils';
+import { AuthDialogContainer, type AuthDialogMode } from '../auth/auth-dialog-container';
 
 /** Flags de layout da rota mais profunda que as declara (`staticData`). */
 function useLayoutFlags() {
@@ -29,7 +33,27 @@ function useLayoutFlags() {
         nav = 'mercado';
         mobileNavItem = null;
       }
-      return { nav, footer, mobileNav, mobileNavItem, href: state.location.href };
+      return {
+        nav,
+        footer,
+        mobileNav,
+        mobileNavItem,
+        href: withoutAuthParams(state.location.href),
+      };
+    },
+    structuralSharing: true,
+  });
+}
+
+/** Diálogo de login aberto: pelas rotas `/entrar`/`/cadastro` ou por `?auth=`. */
+function useAuthDialog(): { tab: 'entrar' | 'cadastro'; mode: AuthDialogMode } | null {
+  return useRouterState({
+    select: ({ location }) => {
+      if (location.pathname === '/entrar') return { tab: 'entrar', mode: 'route' } as const;
+      if (location.pathname === '/cadastro') return { tab: 'cadastro', mode: 'route' } as const;
+      const auth = (location.search as { auth?: unknown }).auth;
+      const tab = AUTH_DIALOGS.find((value) => value === auth);
+      return tab ? ({ tab, mode: 'overlay' } as const) : null;
     },
     structuralSharing: true,
   });
@@ -42,6 +66,8 @@ function useLayoutFlags() {
 export function AppShell() {
   const { session } = useRouteContext({ from: '__root__' });
   const flags = useLayoutFlags();
+  const authDialog = useAuthDialog();
+  const sessionFacade = useSessionFacade();
   const navigate = useNavigate();
   const cartCount = useCartCount(session.user?.id ?? null);
   const newsletter = useNewsletterFacade();
@@ -61,6 +87,7 @@ export function AppShell() {
         cartCount={cartCount}
         user={user}
         currentHref={flags.href}
+        onSignOut={() => void sessionFacade.logout()}
         onSearch={(term) =>
           void navigate({ to: '/', search: { busca: term || undefined }, hash: 'catalogo' })
         }
@@ -76,6 +103,10 @@ export function AppShell() {
         />
       )}
       {flags.mobileNav && <MobileBottomNav active={flags.mobileNavItem} cartCount={cartCount} />}
+      {/* Fora do <main>: o conteúdo ao fundo fica inerte enquanto o diálogo está aberto. */}
+      {authDialog && session.status !== 'authenticated' && (
+        <AuthDialogContainer tab={authDialog.tab} mode={authDialog.mode} />
+      )}
     </div>
   );
 }

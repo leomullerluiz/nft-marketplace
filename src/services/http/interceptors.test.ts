@@ -123,6 +123,22 @@ describe('erros', () => {
     expect(onExpired).toHaveBeenCalledOnce();
   });
 
+  it('avisa com o token que a requisição enviou (não o atual)', async () => {
+    const onExpired = vi.fn();
+    server.use(
+      mswHttp.get(apiUrl('/__privado'), () =>
+        HttpResponse.json(errorBody('SESSION_EXPIRED'), { status: 401 }),
+      ),
+    );
+    configureSessionBridge({ getToken: () => 'tok_atual_00000001', onExpired });
+    await http
+      .get('/__privado', { headers: { Authorization: 'Bearer tok_antigo_0000001' } })
+      .catch(() => {});
+    expect(onExpired).toHaveBeenCalledWith(
+      expect.objectContaining({ token: 'tok_antigo_0000001' }),
+    );
+  });
+
   it('um novo token volta a poder avisar expiração', () => {
     const onExpired = vi.fn();
     configureSessionBridge({ onExpired });

@@ -61,51 +61,6 @@ export function CartPage() {
   );
 }
 
-export function LoginPage({
-  redirect,
-  sessionExpired,
-}: {
-  redirect?: string;
-  sessionExpired: boolean;
-}) {
-  return (
-    <PlaceholderPage
-      title="Entrar"
-      spec="SPEC-09"
-      description="Entre para gerenciar sua carteira, coleção e perfil de criador."
-      mobileBack={{ title: 'Entrar' }}
-    >
-      {sessionExpired && (
-        <p role="alert" className="w-full rounded-md border border-coral bg-card p-3 text-body">
-          Sua sessão expirou. Entre novamente para continuar de onde parou.
-        </p>
-      )}
-      <Button asChild variant="link">
-        <Link to="/cadastro" search={{ redirect }}>
-          Novo na Kurio? Crie uma conta
-        </Link>
-      </Button>
-    </PlaceholderPage>
-  );
-}
-
-export function SignUpPage({ redirect }: { redirect?: string }) {
-  return (
-    <PlaceholderPage
-      title="Criar perfil de colecionador"
-      spec="SPEC-09"
-      description="Crie seu perfil de colecionador e conecte uma carteira quando quiser."
-      mobileBack={{ title: 'Criar conta' }}
-    >
-      <Button asChild variant="link">
-        <Link to="/entrar" search={{ redirect }}>
-          Já tem uma conta? Entre
-        </Link>
-      </Button>
-    </PlaceholderPage>
-  );
-}
-
 export function CheckoutPage() {
   return (
     <PlaceholderPage

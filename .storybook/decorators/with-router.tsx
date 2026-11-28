@@ -9,8 +9,11 @@ import {
 } from '@tanstack/react-router';
 import type { Decorator } from '@storybook/react-vite';
 import { createContext, useContext, useState, type ComponentType, type ReactNode } from 'react';
-import { createAppRouter } from '@/app/router';
+import { createAppRouter, type AppRouter } from '@/app/router';
 import { ANONYMOUS_SESSION, type RouterSession } from '@/app/router-context';
+import { SessionProvider } from '@/app/session-provider';
+import { createSessionRuntime } from '@/app/session-runtime';
+import type { SessionRuntime } from '@/facades/session';
 import { getStoryQueryClient } from './with-query-client';
 
 /**
@@ -21,7 +24,9 @@ import { getStoryQueryClient } from './with-query-client';
  * - `appRoutes: true`: usa o router real do app (stories de `Pages/`),
  *   exercitando loaders, guards, search params e navegação entre telas.
  * - `session`: sessão vista pelos guards e pelo header (default: visitante).
- *   Sem isso, a story é renderizada em qualquer caminho.
+ *   Com `appRoutes`, vira o estado inicial do `SessionProvider` (login,
+ *   logout e expiração funcionam de verdade contra o MSW).
+ *   Sem `appRoutes`, a story é renderizada em qualquer caminho.
  */
 export const withRouter: Decorator = (Story, ctx) => (
   <StoryRouter
@@ -45,10 +50,14 @@ function createStoryRouter(
   appRoutes: boolean,
   queryClient: QueryClient,
   session: RouterSession,
-) {
+): { router: AnyRouter; session: SessionRuntime | null } {
   const history = createMemoryHistory({ initialEntries: [initialPath] });
   if (appRoutes) {
-    return createAppRouter(queryClient, { history, session });
+    const router: AppRouter = createAppRouter(queryClient, { history, session });
+    return {
+      router,
+      session: createSessionRuntime({ queryClient, router, initialSession: session }),
+    };
   }
   const rootRoute = createRootRoute({ component: CurrentStory });
   // Rota coringa: a story aparece em qualquer caminho, sem tela de 404.
@@ -57,11 +66,12 @@ function createStoryRouter(
     path: '$',
     component: () => null,
   });
-  return createRouter({
+  const router = createRouter({
     routeTree: rootRoute.addChildren([anyPath]),
     history,
     context: { queryClient, session },
   });
+  return { router, session: null };
 }
 
 interface StoryRouterProps {
@@ -73,13 +83,14 @@ interface StoryRouterProps {
 }
 
 function StoryRouter({ Story, initialPath, appRoutes, session, queryClient }: StoryRouterProps) {
-  const [router] = useState<AnyRouter>(() =>
+  const [{ router, session: runtime }] = useState(() =>
     createStoryRouter(initialPath, appRoutes, queryClient, session),
   );
 
+  const content = <RouterProvider router={router} />;
   return (
     <CurrentStoryContext.Provider value={<Story />}>
-      <RouterProvider router={router} />
+      {runtime ? <SessionProvider runtime={runtime}>{content}</SessionProvider> : content}
     </CurrentStoryContext.Provider>
   );
 }

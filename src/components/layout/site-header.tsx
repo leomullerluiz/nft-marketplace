@@ -30,7 +30,7 @@ export interface SiteHeaderProps {
   activeNav: HeaderNavItem | null;
   cartCount: number;
   user: HeaderUser | null;
-  /** Caminho atual: o login volta para cá. */
+  /** Caminho atual: o diálogo de login abre sobre ele e volta para cá. */
   currentHref: string;
   onSearch: (term: string) => void;
   onSignOut?: () => void;
@@ -187,7 +187,12 @@ export function SiteHeader({
             </DropdownMenu>
           ) : (
             <Button asChild>
-              <Link to="/entrar" search={{ redirect: currentHref }}>
+              {/* Abre o diálogo sobre a tela atual (`?auth=entrar`), sem sair dela. */}
+              <Link
+                to="."
+                search={(prev) => ({ ...prev, auth: 'entrar', redirect: currentHref })}
+                hash={(prev) => prev ?? ''}
+              >
                 Entrar
               </Link>
             </Button>

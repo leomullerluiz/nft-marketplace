@@ -4,6 +4,14 @@ import { createUuid } from '@/lib/ids';
 import { normalizeError } from './errors';
 import { sessionBridge } from './session-bridge';
 
+/** Token enviado em `Authorization: Bearer …` pela requisição que falhou. */
+function bearerTokenOf(error: unknown): string | null {
+  const headers = (error as { config?: { headers?: { get?: (name: string) => unknown } } }).config
+    ?.headers;
+  const value = headers?.get?.('Authorization');
+  return typeof value === 'string' && value.startsWith('Bearer ') ? value.slice(7) : null;
+}
+
 /**
  * Request: autenticação, carrinho de visitante e id de rastreio.
  * Response: todo erro vira `AppError`; sessão expirada é notificada uma vez.
@@ -27,15 +35,15 @@ export function installInterceptors(instance: AxiosInstance): void {
     (response) => response,
     (error: unknown) => {
       const appError = normalizeError(error);
-      const sentAuth = (
-        error as { config?: { headers?: { has?: (h: string) => boolean } } }
-      ).config?.headers?.has?.('Authorization');
+      const sentToken = bearerTokenOf(error);
       // Sessão inválida: expirada, ou "não autenticado" apesar de termos enviado token.
+      // Avisa com o token que a requisição usou: 401 de um token antigo não
+      // derruba a sessão atual.
       if (
         appError.code === 'SESSION_EXPIRED' ||
-        (appError.code === 'UNAUTHENTICATED' && sentAuth)
+        (appError.code === 'UNAUTHENTICATED' && sentToken)
       ) {
-        sessionBridge.notifyExpired(sessionBridge.getToken());
+        sessionBridge.notifyExpired(sentToken ?? sessionBridge.getToken());
       }
       return Promise.reject(appError);
     },

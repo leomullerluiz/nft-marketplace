@@ -36,6 +36,19 @@ export abstract class AppPage {
       .first();
   }
 
+  /** Menu da conta no header (logado, desktop/tablet). */
+  accountMenu(name?: string): Locator {
+    return this.header().getByRole('button', {
+      name: name ? `Menu da conta de ${name}` : /^Menu da conta de /,
+    });
+  }
+
+  /** Sair pelo menu da conta. */
+  async signOut(): Promise<void> {
+    await this.accountMenu().click();
+    await this.page.getByRole('menuitem', { name: 'Sair' }).click();
+  }
+
   /** Busca do header (desktop ≥ 1024px). */
   async search(term: string): Promise<void> {
     const box = this.header().getByRole('searchbox', { name: 'Buscar NFTs' });
