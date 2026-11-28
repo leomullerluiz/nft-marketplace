@@ -22,3 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Testes, relatórios e builds auxiliares
+coverage
+playwright-report
+test-results
+storybook-static
+.lighthouseci
+# reports/lighthouse/ é versionado (SPEC-21)
+
+# Ambiente local
+.env.local
+.env.*.local

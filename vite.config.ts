@@ -1,22 +1,26 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
-import { componentTagger } from "lovable-tagger";
+import { fileURLToPath } from 'node:url';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
-// https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+// https://vite.dev/config/
+export default defineConfig({
   server: {
-    host: "::",
+    host: '::',
     port: 8080,
   },
   plugins: [
+    // O plugin do router precisa vir antes do plugin do React.
+    tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
-    mode === 'development' &&
-    componentTagger(),
-  ].filter(Boolean),
+  ],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-}));
+  build: {
+    sourcemap: true,
+    target: 'es2022',
+  },
+});
