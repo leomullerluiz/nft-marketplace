@@ -9,17 +9,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import axios from 'axios';
 import { expect, userEvent, within } from 'storybook/test';
 import { Skeleton } from '@/components/ui/skeleton';
-
-interface Health {
-  status: string;
-  mocks: boolean;
-  scenario: string[];
-}
+import { HealthResponseSchema } from '@/contracts';
 
 function DecoratorsDemo() {
   const health = useQuery({
     queryKey: ['health'],
-    queryFn: ({ signal }) => axios.get<Health>('/api/health', { signal }).then((r) => r.data),
+    queryFn: ({ signal }) =>
+      axios.get('/api/health', { signal }).then((r) => HealthResponseSchema.parse(r.data)),
   });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 

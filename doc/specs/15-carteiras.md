@@ -19,7 +19,7 @@ Cadastro e edição das carteiras principal e secundária, com validação, usad
 
 `UpsertWalletInput = { label, provider: 'metamask' | 'coinbase' | 'walletconnect', address, network, ensName?: string | null }`.
 
-Validação (schema compartilhado): `address` `^0x[a-fA-F0-9]{40}$`; `ensName` opcional terminado em `.eth`; `network` compatível com o provedor (Coinbase/MetaMask/WalletConnect: Ethereum e Polygon; Solana só WalletConnect — regra simulada, documentar).
+Validação (schema compartilhado `UpsertWalletInputSchema`, já implementado na SPEC-04): `address` conforme a rede (`^0x[a-fA-F0-9]{40}$` em Ethereum/Polygon, base58 de 32–44 caracteres em Solana); `ensName` opcional, com subdomínios (`nova.kurio.eth`) e só em redes EVM; `network` compatível com o provedor (MetaMask/Coinbase: Ethereum e Polygon; WalletConnect: também Solana — regra simulada, documentar).
 
 ## Facade (`src/facades/wallets/`)
 

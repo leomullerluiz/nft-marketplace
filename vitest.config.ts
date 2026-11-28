@@ -101,8 +101,13 @@ export default mergeConfig(
           // Devtools só existem em `vite dev`.
           'src/app/devtools.tsx',
         ],
-        // Metas por pasta (SPEC-00 §5) são adicionadas conforme as pastas nascem.
-        thresholds: { lines: 75, branches: 75 },
+        // Metas por pasta (SPEC-00 §5); novas pastas entram conforme nascem.
+        thresholds: {
+          lines: 75,
+          branches: 75,
+          'src/lib/**': { lines: 90, branches: 90 },
+          'src/contracts/**': { lines: 90, branches: 90 },
+        },
         reporter: ['text', 'html', 'json-summary'],
       },
     },

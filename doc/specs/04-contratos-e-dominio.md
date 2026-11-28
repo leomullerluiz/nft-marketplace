@@ -177,6 +177,27 @@ OrderUpdatedEvent = Base & { type: 'order.updated'; data: { status: OrderStatus;
 - Schemas de input dos formulários: mensagens em pt-BR (ex.: senha sem número → "A senha precisa ter ao menos um número").
 - Para cada fixture (SPEC-06), `Schema.parse(fixture)` passa (garante que mocks e contratos não divergem).
 
+## Notas de implementação (28/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| `EthString` | `z.string().regex(...).brand<'EthString'>()` + construtor `eth('1.19')` (lança se inválido) | Com zod 4, `.brand()` mantém entrada = string (mocks montam respostas sem cast) e tipa a saída |
+| `lib/eth.ts` além da spec | `sum`, `normalizeEth`, `isZero`, `minEth`, `parseEthInput` (aceita vírgula, para o filtro de preço), `isEthTruncated` + `formatEthFull` (valor completo no `title`) | Usos previstos nas SPECs 06, 10 e 13 |
+| `formatEth` muito pequeno | `'0.0000001'` vira `"< 0.000001 ETH"`, nunca `"0 ETH"` | Truncar para zero esconderia um valor real |
+| Coerência de totais | `QuoteSchema` e `OrderSchema` conferem linha = preço × qtd, subtotal = Σ linhas, desconto ≤ subtotal, total = subtotal − desconto + taxa (`contracts/totals.ts`) | Resposta incoerente vira `CONTRACT_MISMATCH` (SPEC-05) em vez de total errado na tela |
+| Campos compartilhados | `contracts/fields.ts`: e-mail, usuário, nome, senha (+ `PASSWORD_REQUIREMENTS` para a UI), ENS, endereços, observação | Mesmas regras e mensagens em cadastro, perfil, pagamento e carteiras |
+| ENS | Aceita subdomínios (`nova.kurio.eth`, como no Figma), 3–63 caracteres; completa `.eth` e normaliza para minúsculas | A regra original (`[a-z0-9-]{3,32}`) rejeitava o exemplo do próprio Figma |
+| Endereço de carteira | Validado por rede: `0x` + 40 hex (EVM) ou base58 (Solana); ENS só em EVM | Solana não usa endereço `0x`. SPEC-15 atualizada |
+| Formulário × corpo da API | `RegisterFormSchema`/`RegisterInputSchema` e `ChangePasswordFormSchema`/`ChangePasswordInputSchema` | Confirmação de senha é só do formulário |
+| Erros | `SERVER_ERROR_STATUS` (código → HTTP), `RETRYABLE_ERROR_CODES`, `isServerErrorCode` | Mocks montam respostas e a SPEC-05 decide retry a partir do mesmo mapa |
+| Pedido | `number` legível, `TxHashSchema` (0x + 64 hex); confirmado exige `txHash`, recusado exige `failureReason`; headers `Idempotency-Key`/`Idempotent-Replayed` exportados | Regras da SPEC-18 no contrato |
+| Eventos | `nft.updated` só com audiência pública; `order.updated` só para um usuário; recurso precisa casar com o tipo; `resourceKey()` | Isolamento por usuário garantido já na validação (SPEC-16) |
+| Extras | `NftDetail.reviews`, `FeaturedResponseSchema`, `FavoritesResponseSchema`, `HealthResponseSchema`, `NewsletterInputSchema`, `AvatarFileSchema` (tipo e 2 MB) | Usados nas SPECs 03, 06, 10, 11, 12, 14 |
+| zod 4 | `.safeExtend()` para estender schema com refinamento (`NftDetailSchema`) | `.extend()` não estende schemas refinados |
+| Amostras de teste | `src/test/contract-samples.ts` (válidas por contrato) e `src/test/zod-helpers.ts` | Cada teste altera só o campo testado |
+| Pendente | "`Schema.parse(fixture)` para cada fixture" | As fixtures nascem na SPEC-06; o teste entra lá |
+| Cobertura | Metas por pasta ativas no `vitest.config.ts`: `src/lib` e `src/contracts` ≥ 90% | SPEC-00 §5 |
+
 ## Critérios de aceite
 
 - [ ] Nenhum tipo de transporte declarado fora de `src/contracts`.
