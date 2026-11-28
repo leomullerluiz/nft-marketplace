@@ -1,9 +1,36 @@
 import type { QueryClient } from '@tanstack/react-query';
+import type { User } from '@/contracts';
 
 /**
- * Contexto disponível em `beforeLoad` e `loader` de todas as rotas.
- * A SPEC-09 adiciona `session`.
+ * Sessão vista pelo router (guards e header). A SPEC-09 fornece a sessão real;
+ * até lá o app roda sempre como visitante.
  */
+export type RouterSession =
+  { status: 'anonymous'; user: null } | { status: 'authenticated'; user: User };
+
+export const ANONYMOUS_SESSION: RouterSession = { status: 'anonymous', user: null };
+
+/** Contexto disponível em `beforeLoad` e `loader` de todas as rotas. */
 export interface RouterContext {
   queryClient: QueryClient;
+  session: RouterSession;
+}
+
+/** Item ativo na navegação principal. */
+export type MainNavItem = 'inicio' | 'mercado';
+
+declare module '@tanstack/react-router' {
+  /** Metadados de layout declarados por rota (`staticData`). */
+  interface StaticDataRouteOption {
+    /** Item ativo no header (`null`: nenhum, como nas telas de conta). */
+    nav?: MainNavItem | null;
+    /** Rodapé (Perfil e Carteiras não têm, como no Figma). Padrão: true. */
+    footer?: boolean;
+    /** Barra inferior mobile (telas com CTA fixo próprio não têm). Padrão: true. */
+    mobileNav?: boolean;
+    /** Item ativo na barra inferior mobile. */
+    mobileNavItem?: 'inicio' | 'favoritos' | 'carrinho' | 'perfil' | null;
+    /** Seção ativa na navegação da área de conta. */
+    accountSection?: 'perfil' | 'carteiras' | 'favoritos';
+  }
 }

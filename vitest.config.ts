@@ -47,6 +47,7 @@ const storybookOptimizedDeps = [
   '@radix-ui/react-tabs',
   '@radix-ui/react-toggle',
   '@radix-ui/react-toggle-group',
+  '@radix-ui/react-tooltip',
 ];
 
 export default mergeConfig(

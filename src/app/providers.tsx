@@ -15,7 +15,7 @@ interface AppProvidersProps {
 
 export function AppProviders({ queryClient: injectedClient, history }: AppProvidersProps) {
   const [queryClient] = useState(() => injectedClient ?? createQueryClient());
-  const [router] = useState(() => createAppRouter(queryClient, history));
+  const [router] = useState(() => createAppRouter(queryClient, { history }));
 
   return (
     <QueryClientProvider client={queryClient}>

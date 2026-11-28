@@ -82,7 +82,7 @@ export const RotasDoApp: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByRole('heading', { level: 1, name: 'Kurio — Marketplace de NFTs' }),
+      await canvas.findByRole('heading', { level: 1, name: 'Seja dono do futuro da arte digital' }),
     ).toBeInTheDocument();
   },
 };

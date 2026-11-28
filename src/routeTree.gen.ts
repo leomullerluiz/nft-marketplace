@@ -10,33 +10,164 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as CadastroRouteImport } from './routes/cadastro'
+import { Route as CarrinhoRouteImport } from './routes/carrinho'
+import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as AuthContaRouteImport } from './routes/_auth/_conta'
+import { Route as NftNftIdRouteImport } from './routes/nft.$nftId'
+import { Route as AuthContaCarteirasRouteImport } from './routes/_auth/_conta/carteiras'
+import { Route as AuthContaFavoritosRouteImport } from './routes/_auth/_conta/favoritos'
+import { Route as AuthContaPerfilRouteImport } from './routes/_auth/_conta/perfil'
+import { Route as AuthCheckoutPagamentoRouteImport } from './routes/_auth/checkout.pagamento'
+import { Route as AuthPedidosOrderIdRouteImport } from './routes/_auth/pedidos.$orderId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastroRoute = CadastroRouteImport.update({
+  id: '/cadastro',
+  path: '/cadastro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CarrinhoRoute = CarrinhoRouteImport.update({
+  id: '/carrinho',
+  path: '/carrinho',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthContaRoute = AuthContaRouteImport.update({
+  id: '/_conta',
+  getParentRoute: () => AuthRoute,
+} as any)
+const NftNftIdRoute = NftNftIdRouteImport.update({
+  id: '/nft/$nftId',
+  path: '/nft/$nftId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthContaCarteirasRoute = AuthContaCarteirasRouteImport.update({
+  id: '/carteiras',
+  path: '/carteiras',
+  getParentRoute: () => AuthContaRoute,
+} as any)
+const AuthContaFavoritosRoute = AuthContaFavoritosRouteImport.update({
+  id: '/favoritos',
+  path: '/favoritos',
+  getParentRoute: () => AuthContaRoute,
+} as any)
+const AuthContaPerfilRoute = AuthContaPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => AuthContaRoute,
+} as any)
+const AuthCheckoutPagamentoRoute = AuthCheckoutPagamentoRouteImport.update({
+  id: '/checkout/pagamento',
+  path: '/checkout/pagamento',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthPedidosOrderIdRoute = AuthPedidosOrderIdRouteImport.update({
+  id: '/pedidos/$orderId',
+  path: '/pedidos/$orderId',
+  getParentRoute: () => AuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cadastro': typeof CadastroRoute
+  '/carrinho': typeof CarrinhoRoute
+  '/entrar': typeof EntrarRoute
+  '/nft/$nftId': typeof NftNftIdRoute
+  '/carteiras': typeof AuthContaCarteirasRoute
+  '/favoritos': typeof AuthContaFavoritosRoute
+  '/perfil': typeof AuthContaPerfilRoute
+  '/checkout/pagamento': typeof AuthCheckoutPagamentoRoute
+  '/pedidos/$orderId': typeof AuthPedidosOrderIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cadastro': typeof CadastroRoute
+  '/carrinho': typeof CarrinhoRoute
+  '/entrar': typeof EntrarRoute
+  '/nft/$nftId': typeof NftNftIdRoute
+  '/carteiras': typeof AuthContaCarteirasRoute
+  '/favoritos': typeof AuthContaFavoritosRoute
+  '/perfil': typeof AuthContaPerfilRoute
+  '/checkout/pagamento': typeof AuthCheckoutPagamentoRoute
+  '/pedidos/$orderId': typeof AuthPedidosOrderIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_auth': typeof AuthRouteWithChildren
+  '/cadastro': typeof CadastroRoute
+  '/carrinho': typeof CarrinhoRoute
+  '/entrar': typeof EntrarRoute
+  '/_auth/_conta': typeof AuthContaRouteWithChildren
+  '/nft/$nftId': typeof NftNftIdRoute
+  '/_auth/_conta/carteiras': typeof AuthContaCarteirasRoute
+  '/_auth/_conta/favoritos': typeof AuthContaFavoritosRoute
+  '/_auth/_conta/perfil': typeof AuthContaPerfilRoute
+  '/_auth/checkout/pagamento': typeof AuthCheckoutPagamentoRoute
+  '/_auth/pedidos/$orderId': typeof AuthPedidosOrderIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/cadastro'
+    | '/carrinho'
+    | '/entrar'
+    | '/nft/$nftId'
+    | '/carteiras'
+    | '/favoritos'
+    | '/perfil'
+    | '/checkout/pagamento'
+    | '/pedidos/$orderId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/cadastro'
+    | '/carrinho'
+    | '/entrar'
+    | '/nft/$nftId'
+    | '/carteiras'
+    | '/favoritos'
+    | '/perfil'
+    | '/checkout/pagamento'
+    | '/pedidos/$orderId'
+  id:
+    | '__root__'
+    | '/'
+    | '/_auth'
+    | '/cadastro'
+    | '/carrinho'
+    | '/entrar'
+    | '/_auth/_conta'
+    | '/nft/$nftId'
+    | '/_auth/_conta/carteiras'
+    | '/_auth/_conta/favoritos'
+    | '/_auth/_conta/perfil'
+    | '/_auth/checkout/pagamento'
+    | '/_auth/pedidos/$orderId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRouteWithChildren
+  CadastroRoute: typeof CadastroRoute
+  CarrinhoRoute: typeof CarrinhoRoute
+  EntrarRoute: typeof EntrarRoute
+  NftNftIdRoute: typeof NftNftIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +179,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastro': {
+      id: '/cadastro'
+      path: '/cadastro'
+      fullPath: '/cadastro'
+      preLoaderRoute: typeof CadastroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/carrinho': {
+      id: '/carrinho'
+      path: '/carrinho'
+      fullPath: '/carrinho'
+      preLoaderRoute: typeof CarrinhoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth/_conta': {
+      id: '/_auth/_conta'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthContaRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/nft/$nftId': {
+      id: '/nft/$nftId'
+      path: '/nft/$nftId'
+      fullPath: '/nft/$nftId'
+      preLoaderRoute: typeof NftNftIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth/_conta/carteiras': {
+      id: '/_auth/_conta/carteiras'
+      path: '/carteiras'
+      fullPath: '/carteiras'
+      preLoaderRoute: typeof AuthContaCarteirasRouteImport
+      parentRoute: typeof AuthContaRoute
+    }
+    '/_auth/_conta/favoritos': {
+      id: '/_auth/_conta/favoritos'
+      path: '/favoritos'
+      fullPath: '/favoritos'
+      preLoaderRoute: typeof AuthContaFavoritosRouteImport
+      parentRoute: typeof AuthContaRoute
+    }
+    '/_auth/_conta/perfil': {
+      id: '/_auth/_conta/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof AuthContaPerfilRouteImport
+      parentRoute: typeof AuthContaRoute
+    }
+    '/_auth/checkout/pagamento': {
+      id: '/_auth/checkout/pagamento'
+      path: '/checkout/pagamento'
+      fullPath: '/checkout/pagamento'
+      preLoaderRoute: typeof AuthCheckoutPagamentoRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/pedidos/$orderId': {
+      id: '/_auth/pedidos/$orderId'
+      path: '/pedidos/$orderId'
+      fullPath: '/pedidos/$orderId'
+      preLoaderRoute: typeof AuthPedidosOrderIdRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
+interface AuthContaRouteChildren {
+  AuthContaCarteirasRoute: typeof AuthContaCarteirasRoute
+  AuthContaFavoritosRoute: typeof AuthContaFavoritosRoute
+  AuthContaPerfilRoute: typeof AuthContaPerfilRoute
+}
+
+const AuthContaRouteChildren: AuthContaRouteChildren = {
+  AuthContaCarteirasRoute: AuthContaCarteirasRoute,
+  AuthContaFavoritosRoute: AuthContaFavoritosRoute,
+  AuthContaPerfilRoute: AuthContaPerfilRoute,
+}
+
+const AuthContaRouteWithChildren = AuthContaRoute._addFileChildren(
+  AuthContaRouteChildren,
+)
+
+interface AuthRouteChildren {
+  AuthContaRoute: typeof AuthContaRouteWithChildren
+  AuthCheckoutPagamentoRoute: typeof AuthCheckoutPagamentoRoute
+  AuthPedidosOrderIdRoute: typeof AuthPedidosOrderIdRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthContaRoute: AuthContaRouteWithChildren,
+  AuthCheckoutPagamentoRoute: AuthCheckoutPagamentoRoute,
+  AuthPedidosOrderIdRoute: AuthPedidosOrderIdRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRouteWithChildren,
+  CadastroRoute: CadastroRoute,
+  CarrinhoRoute: CarrinhoRoute,
+  EntrarRoute: EntrarRoute,
+  NftNftIdRoute: NftNftIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

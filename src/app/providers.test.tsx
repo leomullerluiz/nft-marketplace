@@ -16,9 +16,13 @@ describe('AppProviders', () => {
   it('monta o router e renderiza a rota inicial', async () => {
     renderApp('/');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Kurio — Marketplace de NFTs' }),
+      await screen.findByRole('heading', { level: 1, name: 'Seja dono do futuro da arte digital' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveAttribute('id', 'conteudo');
+    expect(screen.getByRole('link', { name: 'Pular para o conteúdo' })).toHaveAttribute(
+      'href',
+      '#conteudo',
+    );
   });
 
   it('cria o próprio QueryClient e usa o histórico do navegador por padrão', async () => {

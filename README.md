@@ -47,6 +47,21 @@ Variáveis de ambiente estão documentadas em [.env.example](.env.example). Os a
 O comando de auditoria Lighthouse entra na SPEC-21. `test:stories` e `test:e2e` precisam do
 Chromium do Playwright (`npx playwright install chromium`).
 
+## Rotas
+
+| Rota                                  | Tela                                                                                     | Acesso       |
+| ------------------------------------- | ---------------------------------------------------------------------------------------- | ------------ |
+| `/`                                   | Início (catálogo: `?busca`, `colecoes`, `redes`, `min`, `max`, `aba`, `ordem`, `pagina`) | público      |
+| `/nft/:id`                            | Detalhe (`?edicao`)                                                                      | público      |
+| `/carrinho`                           | Carrinho                                                                                 | público      |
+| `/entrar`, `/cadastro`                | Login e cadastro (`?redirect`)                                                           | só deslogado |
+| `/checkout/pagamento`, `/pedidos/:id` | Pagamento e estado do pedido                                                             | privado      |
+| `/perfil`, `/carteiras`, `/favoritos` | Área de conta                                                                            | privado      |
+
+Rotas privadas sem sessão redirecionam para `/entrar?redirect=<destino>`. Rota inexistente mostra
+o 404; NFT ou pedido inexistente mostra a mensagem específica. O deploy (Vercel) usa
+`vercel.json`: `build:demo` e rewrite SPA, para acesso direto e refresh em qualquer rota.
+
 ## API simulada (MSW)
 
 Não há backend: o MSW intercepta a rede no navegador (REST via Service Worker, Socket.IO via

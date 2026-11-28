@@ -141,6 +141,24 @@ Publicar já nesta spec na Vercel (detalhes na SPEC-22) com `build:demo`, `verce
 - `/rota-que-nao-existe` mostra 404 com link para o início.
 - Navegação por teclado no header (Tab, Enter) e skip link.
 
+## Notas de implementação (28/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Router | `createAppRouter(queryClient, { history, session })`; sessão no contexto com stub `ANONYMOUS_SESSION` | A SPEC-09 injeta a sessão real; testes e Storybook (`parameters.session`) já exercitam guards logados |
+| Título e metas | `head` por rota aplicado por `useDocumentHead` (rota mais profunda vence) em vez de `<HeadContent />` | No React 18 o `<title>` renderizado fica no body e não muda a aba |
+| Search params na URL | Listas em CSV (`?colecoes=arte-digital,musica`) com `parseSearchWith`/`stringifySearchWith`; padrões omitidos por `stripSearchParams` | URL legível e compartilhável; valores inválidos caem no padrão (`.catch`) |
+| Flags de layout | `staticData` por rota: `nav`, `footer`, `mobileNav`, `mobileNavItem`, `accountSection`, lidos pelo `AppShell` | Cada rota declara o próprio layout; o root não conhece as telas |
+| Item ativo | `/#catalogo` = seção do mercado (Mercado no header, Explorar na barra inferior); links de `/` usam `activeOptions` com hash | O `Link` marca `aria-current` sozinho; sem isso Início, Mercado e Explorar ficavam ativos juntos |
+| Entrar no header | Link para `/entrar?redirect=<tela atual>` | O `AuthDialog` (`?auth=entrar`) chega na SPEC-09; o schema do root já aceita `auth` |
+| Botão central mobile | "Explorar" leva a `/#catalogo` | Função não definida no Figma (#8) |
+| 404 por recurso | `/nft/:id` e `/pedidos/:id` lançam `notFound()` no loader (facades `ensureNftDetail`/`ensureOrderDetail` devolvem `null` em `*_NOT_FOUND`) | Mensagens específicas; outros erros vão para `RouteErrorPage` com "Tentar novamente" |
+| Redirect pós-login | `isSafeRedirect`: só caminhos internos (bloqueia `//host`, `/\\`, esquemas e caracteres de controle) | Evita redirecionamento aberto via `?redirect=` |
+| Shell | `AppShell` em `src/pages/shell` (usa facades de carrinho e newsletter); `__root.tsx` só declara a rota | Rotas finas; componentes de layout seguem presentacionais |
+| Placeholders | `src/pages/placeholders.tsx` com links do fluxo principal | Navegação de ponta a ponta já testável; cada spec 09–18 substitui a sua tela |
+| Header mobile | Story `Layout/SiteHeader/Mobile` documenta que o header some no mobile | A busca + filtros da Início mobile entram na SPEC-10 |
+| Deploy | `vercel.json` pronto (build:demo, rewrite SPA, cache de assets, `mockServiceWorker.js` sem cache); build validado com `vite preview` | A publicação depende da conta Vercel do projeto |
+
 ## Critérios de aceite
 
 - [ ] Todas as rotas da tabela existem, com search params tipados.

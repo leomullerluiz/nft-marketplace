@@ -9,7 +9,8 @@ import {
 } from '@tanstack/react-router';
 import type { Decorator } from '@storybook/react-vite';
 import { createContext, useContext, useState, type ComponentType, type ReactNode } from 'react';
-import { routeTree as appRouteTree } from '@/routeTree.gen';
+import { createAppRouter } from '@/app/router';
+import { ANONYMOUS_SESSION, type RouterSession } from '@/app/router-context';
 import { getStoryQueryClient } from './with-query-client';
 
 /**
@@ -17,8 +18,9 @@ import { getStoryQueryClient } from './with-query-client';
  *
  * Parâmetros:
  * - `route`: caminho inicial (default `/`).
- * - `appRoutes: true`: usa a árvore real de rotas do app (stories de `Pages/`),
- *   exercitando loaders, search params e navegação entre telas.
+ * - `appRoutes: true`: usa o router real do app (stories de `Pages/`),
+ *   exercitando loaders, guards, search params e navegação entre telas.
+ * - `session`: sessão vista pelos guards e pelo header (default: visitante).
  *   Sem isso, a story é renderizada em qualquer caminho.
  */
 export const withRouter: Decorator = (Story, ctx) => (
@@ -26,6 +28,7 @@ export const withRouter: Decorator = (Story, ctx) => (
     Story={Story}
     initialPath={(ctx.parameters.route as string | undefined) ?? '/'}
     appRoutes={ctx.parameters.appRoutes === true}
+    session={(ctx.parameters.session as RouterSession | undefined) ?? ANONYMOUS_SESSION}
     queryClient={getStoryQueryClient(ctx.loaded)}
   />
 );
@@ -37,10 +40,15 @@ function CurrentStory() {
   return useContext(CurrentStoryContext);
 }
 
-function createStoryRouter(initialPath: string, appRoutes: boolean, queryClient: QueryClient) {
+function createStoryRouter(
+  initialPath: string,
+  appRoutes: boolean,
+  queryClient: QueryClient,
+  session: RouterSession,
+) {
   const history = createMemoryHistory({ initialEntries: [initialPath] });
   if (appRoutes) {
-    return createRouter({ routeTree: appRouteTree, history, context: { queryClient } });
+    return createAppRouter(queryClient, { history, session });
   }
   const rootRoute = createRootRoute({ component: CurrentStory });
   // Rota coringa: a story aparece em qualquer caminho, sem tela de 404.
@@ -52,7 +60,7 @@ function createStoryRouter(initialPath: string, appRoutes: boolean, queryClient:
   return createRouter({
     routeTree: rootRoute.addChildren([anyPath]),
     history,
-    context: { queryClient },
+    context: { queryClient, session },
   });
 }
 
@@ -60,12 +68,13 @@ interface StoryRouterProps {
   Story: ComponentType;
   initialPath: string;
   appRoutes: boolean;
+  session: RouterSession;
   queryClient: QueryClient;
 }
 
-function StoryRouter({ Story, initialPath, appRoutes, queryClient }: StoryRouterProps) {
+function StoryRouter({ Story, initialPath, appRoutes, session, queryClient }: StoryRouterProps) {
   const [router] = useState<AnyRouter>(() =>
-    createStoryRouter(initialPath, appRoutes, queryClient),
+    createStoryRouter(initialPath, appRoutes, queryClient, session),
   );
 
   return (

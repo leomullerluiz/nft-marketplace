@@ -1,14 +1,11 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
+import { CATALOG_SEARCH_DEFAULTS, catalogSearchSchema } from '@/app/search-params';
+import { HomePage } from '@/pages/placeholders';
 
-// Placeholder da Início; a tela real entra na SPEC-10 e o layout na SPEC-07.
 export const Route = createFileRoute('/')({
-  component: HomePlaceholder,
+  validateSearch: catalogSearchSchema,
+  // Valores padrão não aparecem na URL (`/` em vez de `/?aba=todos&pagina=1`).
+  search: { middlewares: [stripSearchParams(CATALOG_SEARCH_DEFAULTS)] },
+  staticData: { nav: 'inicio', mobileNavItem: 'inicio' },
+  component: HomePage,
 });
-
-function HomePlaceholder() {
-  return (
-    <main id="conteudo" className="min-h-screen">
-      <h1 className="sr-only">Kurio — Marketplace de NFTs</h1>
-    </main>
-  );
-}
