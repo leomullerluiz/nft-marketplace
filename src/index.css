@@ -84,6 +84,16 @@
   ::selection {
     @apply bg-primary/40 text-foreground;
   }
+
+  /*
+   * Foco visível padrão (§8) para qualquer elemento interativo, inclusive links
+   * e controles nativos fora dos primitivos. Primitivos com `ring` próprio usam
+   * `outline-none` e continuam com o anel deles.
+   */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
 }
 
 @layer components {

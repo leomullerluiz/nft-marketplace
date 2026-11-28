@@ -1,0 +1,20 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { IconGrid } from './foundations';
+
+<Meta title="Foundations/Icons" />
+
+# Ícones
+
+O Figma usa o set _Iconly Curved_; no código usamos `lucide-react` (padrão do shadcn) com o
+mapeamento abaixo. Os ícones "W, C, D" do rodapé eram letras sem significado (comentário #17) e
+viraram ícones.
+
+<Unstyled>
+  <IconGrid />
+</Unstyled>
+
+## Regras
+
+- Ícone decorativo ao lado de texto: `aria-hidden="true"`.
+- Botão só com ícone: `aria-label` descritivo ("Remover Emerald Ape #042", "Carrinho, 3 itens").
+- Logos de carteiras e de login social são SVGs próprios em `src/assets/brands/` (entram nas telas que os usam).

@@ -1,5 +1,52 @@
+import { fileURLToPath } from 'node:url';
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
+import { playwright } from '@vitest/browser-playwright';
 import { defineConfig, mergeConfig } from 'vitest/config';
 import viteConfig from './vite.config.ts';
+
+const storybookConfigDir = fileURLToPath(new URL('./.storybook', import.meta.url));
+
+/**
+ * Pré-otimizadas antes do primeiro teste. Sem isso, o Vite descobre estas
+ * dependências no meio do run (checkout limpo, CI), recarrega a página e as
+ * stories falham. Ao usar uma dependência nova em stories, inclua aqui.
+ */
+const storybookOptimizedDeps = [
+  'react',
+  'react/jsx-runtime',
+  'react/jsx-dev-runtime',
+  'react-dom',
+  'react-dom/client',
+  '@tanstack/react-query',
+  '@tanstack/react-router',
+  'axios',
+  'msw',
+  'msw/browser',
+  'msw-storybook-addon/csf3',
+  'zod',
+  'react-hook-form',
+  '@hookform/resolvers/zod',
+  'class-variance-authority',
+  'clsx',
+  'tailwind-merge',
+  'lucide-react',
+  'sonner',
+  'embla-carousel-react',
+  'vaul',
+  '@radix-ui/react-avatar',
+  '@radix-ui/react-checkbox',
+  '@radix-ui/react-dialog',
+  '@radix-ui/react-dropdown-menu',
+  '@radix-ui/react-label',
+  '@radix-ui/react-radio-group',
+  '@radix-ui/react-select',
+  '@radix-ui/react-separator',
+  '@radix-ui/react-slider',
+  '@radix-ui/react-slot',
+  '@radix-ui/react-tabs',
+  '@radix-ui/react-toggle',
+  '@radix-ui/react-toggle-group',
+];
 
 export default mergeConfig(
   viteConfig,
@@ -19,7 +66,22 @@ export default mergeConfig(
             env: { VITE_ENABLE_MOCKS: 'false', VITE_MOCK_LATENCY: 'none' },
           },
         },
-        // O projeto 'storybook' (addon-vitest, modo browser) entra na SPEC-03.
+        {
+          // Cada story vira um teste: render sem erro + `play` + checagem a11y (axe).
+          // Roda em Chromium real (Playwright), com o preview e o MSW do Storybook.
+          extends: true,
+          plugins: [storybookTest({ configDir: storybookConfigDir })],
+          optimizeDeps: { include: storybookOptimizedDeps },
+          test: {
+            name: 'storybook',
+            browser: {
+              enabled: true,
+              headless: true,
+              provider: playwright(),
+              instances: [{ browser: 'chromium' }],
+            },
+          },
+        },
       ],
       coverage: {
         provider: 'v8',
@@ -31,6 +93,7 @@ export default mergeConfig(
           'src/vite-env.d.ts',
           'src/components/ui/**',
           'src/test/**',
+          'src/stories/**',
           // Bootstrap e rotas finas são cobertos pelos testes E2E (SPEC-08).
           'src/main.tsx',
           'src/routes/**',

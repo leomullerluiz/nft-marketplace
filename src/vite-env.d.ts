@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_MOCK_SEED?: string;
   readonly VITE_MOCK_LATENCY?: string;
   readonly VITE_ENABLE_MOCK_PANEL?: string;
+  /** Definida pelo Storybook (.storybook/main.ts) para esconder os devtools. */
+  readonly VITE_DISABLE_DEVTOOLS?: string;
 }
 
 interface ImportMeta {

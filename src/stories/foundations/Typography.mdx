@@ -1,0 +1,22 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { TypeScale } from './foundations';
+
+<Meta title="Foundations/Typography" />
+
+# Tipografia
+
+Fonte única: **Roboto Mono** (300, 400, 500, 700), servida localmente via `@fontsource/roboto-mono`,
+subset latin, `font-display: swap`. Os pesos 400 e 700 recebem `preload` no build.
+
+A escala consolida os cerca de 60 _text styles_ do Figma em 8 tamanhos. Os valores ficam em
+`src/styles/typography.ts` e estão em `rem` para respeitar o zoom de texto do navegador.
+
+<Unstyled>
+  <TypeScale />
+</Unstyled>
+
+## Regras
+
+- Use as classes da escala (`text-body`, `text-title`…), não `text-sm`/`text-lg` do Tailwind.
+- O `cn()` conhece a escala: `cn('text-body', 'text-primary')` mantém as duas classes.
+- No mobile, o título do hero cai para 28/36 (classe responsiva no `HeroBanner`, não no token).

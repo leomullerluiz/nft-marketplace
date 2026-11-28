@@ -1,0 +1,33 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { ColorPalette, ContrastTable } from './foundations';
+
+<Meta title="Foundations/Colors" />
+
+# Cores
+
+Tema único escuro. Os valores vêm dos _Color styles_ do Figma e ficam em `src/styles/tokens.ts`
+(fonte de verdade). O CSS declara os mesmos valores em HSL, e o teste `tokens.test.ts` garante que
+CSS, Tailwind e `tokens.ts` não divergem.
+
+Nas classes, use sempre o token (`bg-card`, `text-accent-foreground`, `border-input-strong`), nunca hex.
+
+<Unstyled>
+  <ColorPalette />
+</Unstyled>
+
+## Contraste
+
+Pares usados de fato na interface. Texto exige 4.5:1; bordas de campo, anel de foco e ícones, 3:1.
+Os valores abaixo são calculados ao vivo a partir dos tokens.
+
+<Unstyled>
+  <ContrastTable />
+</Unstyled>
+
+## Desvios do Figma por acessibilidade
+
+| Token Figma                      | Problema medido                             | Ajuste                                              |
+| -------------------------------- | ------------------------------------------- | --------------------------------------------------- |
+| Error `#ED1B2E` em texto         | 4.39:1 sobre Ink, 4.00:1 sobre Surface Card | Texto de erro usa `destructive-text` `#FF5C6B`      |
+| Error `#ED1B2E` com texto branco | 4.38:1                                      | Botão destrutivo usa `destructive-strong` `#D21F30` |
+| Border Soft `#55321F` em campos  | 1.71:1 sobre Ink (componente exige 3:1)     | Borda de campo usa `input-strong` `#8A5A3C`         |

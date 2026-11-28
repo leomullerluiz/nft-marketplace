@@ -2,10 +2,13 @@ import { lazy, Suspense } from 'react';
 
 /**
  * Devtools do React Query e do TanStack Router: só em `vite dev`, nunca em
- * build, testes unitários ou E2E. Em build, `import.meta.env.DEV` é `false` e
+ * build, testes ou Storybook. Em build, `import.meta.env.DEV` é `false` e
  * os imports dinâmicos abaixo são eliminados do bundle.
  */
-const enabled = import.meta.env.DEV && import.meta.env.MODE !== 'test';
+const enabled =
+  import.meta.env.DEV &&
+  import.meta.env.MODE !== 'test' &&
+  import.meta.env.VITE_DISABLE_DEVTOOLS !== 'true';
 
 const ReactQueryDevtools = enabled
   ? lazy(() =>

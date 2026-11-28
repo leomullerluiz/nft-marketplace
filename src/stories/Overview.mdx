@@ -1,0 +1,57 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Pages/Overview" />
+
+# Kurio — mapa de telas e navegação
+
+As stories de `Pages/` usam a **árvore real de rotas** do app (`parameters.appRoutes: true`) com os
+mesmos handlers MSW da aplicação. Clicar num link dentro do canvas navega entre as telas.
+
+## Fluxo principal de compra
+
+| De                   | Ação                             | Para                                           |
+| -------------------- | -------------------------------- | ---------------------------------------------- |
+| Início `/`           | Card ou "Comprar"                | Detalhe `/nft/:id`                             |
+| Início `/`           | Carrinho no header               | Carrinho `/carrinho`                           |
+| Detalhe `/nft/:id`   | Adicionar ao carrinho            | Carrinho `/carrinho`                           |
+| Carrinho `/carrinho` | Conectar e finalizar (deslogado) | Login `/entrar?redirect=/checkout/pagamento`   |
+| Carrinho `/carrinho` | Conectar e finalizar (logado)    | Pagamento `/checkout/pagamento`                |
+| Pagamento            | Confirmar compra                 | Pedido `/pedidos/:id`                          |
+| Pedido confirmado    | Continuar explorando             | Início `/`                                     |
+| Pedido recusado      | Tentar novamente                 | Pagamento                                      |
+| Qualquer tela        | Entrar (header)                  | Mesma tela + diálogo de login (`?auth=entrar`) |
+| Menu do usuário      | Perfil, Carteiras, Favoritos     | `/perfil`, `/carteiras`, `/favoritos`          |
+| Carteiras            | Carteiras salvas                 | Opções no Pagamento                            |
+
+## Stories de página
+
+Cada tela ganha suas stories na spec correspondente, com as variantes `Desktop` (1440) e `Mobile`
+(390) e, quando fizer sentido, `SlowNetwork`, `Empty` e `ServerError` via `parameters.mockScenario`.
+
+| Tela                 | Spec             |
+| -------------------- | ---------------- |
+| Login, Cadastro      | SPEC-09          |
+| Início               | SPEC-10          |
+| Detalhe do NFT       | SPEC-11          |
+| Favoritos            | SPEC-12          |
+| Carrinho             | SPEC-13          |
+| Perfil, Carteiras    | SPEC-14, SPEC-15 |
+| Pagamento            | SPEC-17          |
+| Pedido / Confirmação | SPEC-18          |
+| 404                  | SPEC-07          |
+
+## Escrevendo uma story de página
+
+```tsx
+export const Desktop: Story = {
+  parameters: { appRoutes: true, route: '/nft/emerald-ape-042' },
+  globals: { viewport: { value: 'desktop1440' } },
+};
+
+export const SlowNetwork: Story = {
+  parameters: { appRoutes: true, route: '/', mockScenario: 'slow' },
+};
+```
+
+Variações de rede e de dados vêm de cenários (`mockScenario`), nunca de handlers escritos na story:
+respostas fictícias só existem em `src/mocks`.

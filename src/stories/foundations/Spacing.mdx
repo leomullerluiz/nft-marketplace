@@ -1,0 +1,32 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { RadiusScale, SpacingScale } from './foundations';
+
+<Meta title="Foundations/Spacing & Radius" />
+
+# Espaçamento, raio e layout
+
+## Espaçamento
+
+Escala base de 4px do Tailwind; cobre todos os valores medidos no Figma.
+
+<Unstyled>
+  <SpacingScale />
+</Unstyled>
+
+## Raio
+
+`--radius` = 6px (botões e campos). Cards e diálogos usam `rounded-lg`; CTAs mobile, `rounded-full`.
+
+<Unstyled>
+  <RadiusScale />
+</Unstyled>
+
+## Layout
+
+| Item               | Valor                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| Container          | `.container`: 1200px úteis; padding lateral 24px (base), 32px (`md`), 0 a partir de `xl` |
+| Breakpoints        | base 0–767 (mobile) · `md` 768–1279 (tablet) · `xl` ≥ 1280 (desktop do Figma)            |
+| Gap entre seções   | `gap-24` desktop · `gap-12` tablet · `gap-8` mobile                                      |
+| Alvo de toque      | ≥ 44 × 44px no mobile                                                                    |
+| Larguras avaliadas | 390, 768 e 1440px (viewports na barra do Storybook)                                      |

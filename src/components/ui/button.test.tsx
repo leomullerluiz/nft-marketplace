@@ -2,7 +2,35 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import { composeStories } from '@storybook/react-vite';
 import { Button } from './button';
+import * as stories from './button.stories';
+
+const { Loading, LargePill, Default } = composeStories(stories);
+
+describe('Button (stories reaproveitadas via composeStories)', () => {
+  it('Loading: desabilita o clique e expõe aria-busy', async () => {
+    render(<Loading />);
+    const button = screen.getByRole('button', { name: 'Confirmar compra' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    await userEvent.click(button);
+    expect(Loading.args.onClick).not.toHaveBeenCalled();
+  });
+
+  it('LargePill: shape="pill" aplica rounded-full e altura lg', () => {
+    render(<LargePill />);
+    expect(screen.getByRole('button', { name: 'Comprar NFT' })).toHaveClass('rounded-full', 'h-12');
+  });
+
+  it('Default: executa a play function da story no jsdom', async () => {
+    // render() do Testing Library (desmontado no cleanup) + play da story no mesmo container.
+    // `Story.run()` montaria num root próprio que vazaria para os testes seguintes.
+    const { container } = render(<Default />);
+    await Default.play?.({ ...Default, canvasElement: container } as never);
+    expect(Default.args.onClick).toHaveBeenCalledOnce();
+  });
+});
 
 describe('Button', () => {
   it('dispara onClick no estado normal', async () => {

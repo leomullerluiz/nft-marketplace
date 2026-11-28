@@ -1,22 +1,8 @@
 import type { Config } from 'tailwindcss';
 import animate from 'tailwindcss-animate';
+import { fontSizeScale } from './src/styles/typography';
 
 const token = (name: string) => `hsl(var(--${name}) / <alpha-value>)`;
-
-/**
- * Escala tipográfica do Figma (SPEC-02), em rem para respeitar o zoom de texto.
- * Os nomes também estão registrados no tailwind-merge (src/lib/utils.ts).
- */
-export const fontSizeScale = {
-  display: ['2.6875rem', { lineHeight: '4.375rem', fontWeight: '700' }], // 43/70
-  'display-sm': ['2rem', { lineHeight: '2.5rem', fontWeight: '700' }], // 32/40
-  heading: ['1.75rem', { lineHeight: '2rem', fontWeight: '700' }], // 28/32
-  title: ['1.375rem', { lineHeight: '1.75rem', fontWeight: '500' }], // 22/28
-  'body-lg': ['1.125rem', { lineHeight: '1.5rem', fontWeight: '500' }], // 18/24
-  body: ['0.9375rem', { lineHeight: '1.375rem', fontWeight: '400' }], // 15/22
-  caption: ['0.8125rem', { lineHeight: '1.125rem', fontWeight: '400' }], // 13/18
-  tiny: ['0.6875rem', { lineHeight: '1rem', fontWeight: '500' }], // 11/16
-} satisfies NonNullable<Config['theme']>['fontSize'];
 
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],

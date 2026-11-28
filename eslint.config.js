@@ -79,8 +79,9 @@ export default tseslint.config(
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
-    // shadcn/ui exporta variantes (cva) junto dos componentes.
-    files: ['src/components/ui/**/*.tsx'],
+    // shadcn/ui exporta variantes (cva) junto dos componentes; stories e config do
+    // Storybook exportam metadados e decorators (fast refresh não se aplica).
+    files: ['src/components/ui/**/*.tsx', '**/*.stories.tsx', '.storybook/**/*.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
