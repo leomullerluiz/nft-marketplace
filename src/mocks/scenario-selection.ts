@@ -3,8 +3,11 @@
  * daqui; Storybook (`parameters.mockScenario`), testes E2E e o painel de mocks
  * escrevem na mesma chave do localStorage.
  */
+import { env } from '@/lib/env';
+
 export const MOCK_SCENARIO_STORAGE_KEY = 'kurio:mock-scenario';
-export const DEFAULT_SCENARIO = 'default';
+/** Cenário quando nada foi escolhido (`VITE_MOCK_SCENARIO`, padrão "default"). */
+export const DEFAULT_SCENARIO = env.VITE_MOCK_SCENARIO;
 
 export type ScenarioSelection = string[];
 

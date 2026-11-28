@@ -202,6 +202,27 @@ Com `msw/node` (`src/test/msw-server.ts` registra `handlers` reais; `beforeEach(
 - `socket/broadcaster.test.ts`: evento `audience.user` só chega à conexão daquele usuário; `logout` fecha conexões do token.
 - `fixtures.test.ts`: 60 NFTs, 2 usuários, todas as coleções com contagem > 0, schemas válidos.
 
+## Notas de implementação (28/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Heartbeat do Socket.IO | O servidor envia o pacote `ping` (`2`) a cada 20s | O binding faz o handshake mas não envia ping: o cliente caía por "ping timeout" a cada ~30s (há teste que falha sem o heartbeat) |
+| Recusa de conexão (`offline`) | Dispara `error` e depois `close` no socket do cliente | Só `close` deixava o cliente travado no handshake, sem `connect_error` nem reconexão |
+| `timeout-after-commit` | Grava o pedido e nunca responde (`delay('infinite')`) | Sem timer preso; o cliente estoura o timeout e a retentativa com a mesma chave recupera o pedido |
+| Gatilho dos cenários de checkout | Campo opcional `purpose: 'review'` em `POST /quotes` (contrato) | Disparo determinístico na cotação da revisão (SPEC-17), em vez de "a N-ésima cotação" |
+| Hash da cotação | Preço, quantidade, cupom, taxa, total e problemas; **não** o estoque restante | Outra compra que não esgota a edição não deve exigir reconfirmação |
+| Cotações guardadas | Últimas 10 por dono | A cotação revisada continua válida se o carrinho for cotado de novo em segundo plano |
+| Pedidos | Estoque reservado na criação e devolvido na recusa; pagamento numa agenda (`resolveAt`) reprocessada ao iniciar | Recuperação após refresh com a página fechada durante o pagamento |
+| Carteira no pedido | Exige conexão ativa na rede do pedido (`WALLET_DISCONNECTED`) | Simulação de conexão/desconexão da SPEC-17 |
+| Senhas | PBKDF2 (WebCrypto, 10k) com salt + hash pré-calculados nas fixtures | Nenhuma senha em claro no código, no banco ou no storage |
+| Arte das NFTs | SVG gerado por semente (data URI) | Placeholder até exportar os assets do Figma (SPEC-02); documentar no ARCHITECTURE.md |
+| Ids | Sequenciais (`order-0001`, `KUR-000001`, `quote-12`) | Determinismo nos testes e nas baselines visuais |
+| Controle | `window.__kurioMocks` + `/api/__mocks/*` (`state`, `reset`, `scenario`, `nfts/:id`, `orders/:id/resolve`, `sessions/expire`, `socket/:action`) e `orders.processDue()` | Mesma API para painel, Playwright e ferramentas externas |
+| Painel | Raiz React própria (`#kurio-mock-panel`), carregada sob demanda; ESLint permite só primitivos `components/ui` | Fica fora do app e não toca estado da aplicação |
+| Storybook | O loader de cenário passa a **ativar** o cenário (antes só gravava a escolha) | Uma story herdava o cenário da anterior |
+| Testes em Node | `socket.io-client` real contra o servidor simulado usando o transporte de navegador do `engine.io-client` (importado depois do MSW) | Em Node o cliente usaria o pacote `ws`, que o MSW não intercepta; `engine.io-client` virou dependência de dev explícita |
+| `services.test.ts` | Reduzido a transporte; comportamento dos endpoints testado contra os handlers reais | Respostas de negócio só em `src/mocks` (exceção registrada na SPEC-00 §5) |
+
 ## Critérios de aceite
 
 - [ ] Nenhuma resposta fictícia fora de `src/mocks`.

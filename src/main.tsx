@@ -20,6 +20,12 @@ async function bootstrap() {
       <AppProviders />
     </StrictMode>,
   );
+
+  if (env.VITE_ENABLE_MOCKS && env.VITE_ENABLE_MOCK_PANEL) {
+    // Painel de cenários em raiz própria (chunk separado, fora do app).
+    const { mountMockPanel } = await import('./mocks/devtools/mount');
+    mountMockPanel();
+  }
 }
 
 void bootstrap();

@@ -144,7 +144,7 @@ docs/                      contracts.md, events.md (gerados na SPEC-22)
 
 ## 5. Estratégia de testes
 
-Três níveis, todos usando os **mesmos handlers MSW** e as mesmas fixtures (nenhum teste cria resposta fictícia própria):
+Três níveis, todos usando os **mesmos handlers MSW** e as mesmas fixtures (nenhum teste cria resposta de negócio fictícia; a única exceção são testes de transporte — interceptors, retry, cancelamento, timeout, contrato violado — que registram handlers de teste para ecoar cabeçalhos ou forçar um status):
 
 | Nível | Ferramenta | O que cobre | Onde |
 | --- | --- | --- | --- |

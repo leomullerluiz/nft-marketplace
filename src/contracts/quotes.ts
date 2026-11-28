@@ -82,6 +82,13 @@ export const QuoteSchema = z
   });
 export type Quote = z.infer<typeof QuoteSchema>;
 
-/** Corpo de `POST /quotes`: cota o carrinho atual na rede escolhida. */
-export const CreateQuoteInputSchema = z.object({ network: NetworkSchema });
+/**
+ * Corpo de `POST /quotes`: cota o carrinho atual na rede escolhida.
+ * `purpose: 'review'` é a cotação da revisão do pedido (SPEC-17); `summary`
+ * (padrão) é o resumo do carrinho. O servidor usa isso só para cenários.
+ */
+export const CreateQuoteInputSchema = z.object({
+  network: NetworkSchema,
+  purpose: z.enum(['summary', 'review']).optional(),
+});
 export type CreateQuoteInput = z.infer<typeof CreateQuoteInputSchema>;

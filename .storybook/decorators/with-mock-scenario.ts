@@ -1,11 +1,14 @@
 import type { Loader } from '@storybook/react-vite';
-import { setActiveScenario } from '@/mocks/scenario-selection';
+import { activateScenario } from '@/mocks/scenarios/runtime';
 
 /**
- * Aplica `parameters.mockScenario` (ex.: 'slow', ['slow', 'favorites-fail'])
+ * Ativa `parameters.mockScenario` (ex.: 'slow', ['slow', 'favorites-fail'])
  * antes de qualquer requisição da story. Sem o parâmetro, volta ao 'default'.
- * É um loader (não decorator) para rodar antes do render.
+ * Ativar (e não só gravar a escolha) zera contadores e aplica ganchos, para
+ * uma story não herdar o cenário da anterior.
  */
 export const mockScenarioLoader: Loader = async (ctx) => ({
-  mockScenario: setActiveScenario(ctx.parameters.mockScenario as string | string[] | undefined),
+  mockScenario: activateScenario(
+    (ctx.parameters.mockScenario as string | string[] | undefined) ?? 'default',
+  ).names,
 });

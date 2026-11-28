@@ -1,7 +1,9 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll, expect } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
 import * as axeMatchers from 'vitest-axe/matchers';
+import { resetMockState } from '@/mocks/node';
+import { resetScenarioMemory } from '@/mocks/scenario-selection';
 import { resetSessionBridge } from '@/services/http';
 import { server } from './msw-server';
 
@@ -10,6 +12,13 @@ expect.extend(axeMatchers);
 // MSW em Node com os handlers do app. Requisição sem handler falha o teste.
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterAll(() => server.close());
+
+// Cada teste parte do estado conhecido: fixtures + cenário "default".
+beforeEach(() => {
+  resetMockState('default');
+  // O storage volta a ser a fonte (como no navegador após um refresh).
+  resetScenarioMemory();
+});
 
 afterEach(() => {
   cleanup();

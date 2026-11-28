@@ -110,6 +110,19 @@ export default tseslint.config(
   },
   { files: ['src/mocks/**/*.{ts,tsx}'], rules: restrict([NO_UI, NO_STATE, NO_APP]) },
   {
+    // O painel de cenários é UI de desenvolvimento: usa os primitivos visuais,
+    // mas continua sem acesso a facades, services ou estado do app.
+    files: ['src/mocks/devtools/**/*.{ts,tsx}'],
+    rules: restrict([
+      NO_STATE,
+      NO_APP,
+      {
+        group: ['@/pages/*', '@/components/marketplace/*', '@/components/layout/*'],
+        message: 'Painel usa só primitivos de @/components/ui.',
+      },
+    ]),
+  },
+  {
     // Todo HTTP da aplicação passa pelo cliente Axios (SPEC-05).
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/mocks/**', 'src/**/*.test.{ts,tsx}', 'src/test/**'],

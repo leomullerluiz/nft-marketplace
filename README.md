@@ -46,3 +46,53 @@ Variáveis de ambiente estão documentadas em [.env.example](.env.example). Os a
 
 O comando de auditoria Lighthouse entra na SPEC-21. `test:stories` e `test:e2e` precisam do
 Chromium do Playwright (`npx playwright install chromium`).
+
+## API simulada (MSW)
+
+Não há backend: o MSW intercepta a rede no navegador (REST via Service Worker, Socket.IO via
+`@mswjs/socket.io-binding`) com um banco simulado persistido em `localStorage`. Ligado por
+`VITE_ENABLE_MOCKS=true` (padrão em dev, demo e testes).
+
+### Credenciais fictícias
+
+| Usuário     | E-mail            | Senha        | Estado inicial                                |
+| ----------- | ----------------- | ------------ | --------------------------------------------- |
+| Ana Lima    | `ana@kurio.dev`   | `Kurio@2026` | Carteiras principal e secundária, 2 favoritos |
+| Bruno Costa | `bruno@kurio.dev` | `Kurio@2026` | Sem carteiras, 1 item no carrinho             |
+
+Cupons: `KURIO10` (10%), `GENESIS5` (0.05 ETH), `EXPIRADO` (expirado). Qualquer outro é inválido.
+
+### Cenários
+
+Escolha por URL (`?__scenario=slow` ou combinados: `?__scenario=slow,favorites-fail`), pelo painel
+**Mocks** (canto inferior esquerdo, com `VITE_ENABLE_MOCK_PANEL=true`) ou pelo console
+(`__kurioMocks.setScenario('slow')`). A escolha fica salva até mudar ou resetar.
+
+| Cenário                 | O que simula                                                    |
+| ----------------------- | --------------------------------------------------------------- |
+| `default`               | Sucesso, latência variável, pagamento confirmado em 3s          |
+| `empty`                 | Catálogo sem resultados                                         |
+| `slow`                  | Latência de 2 a 4s (skeletons)                                  |
+| `out-of-order`          | Buscas respondem fora de ordem                                  |
+| `offline`               | Sem rede e socket recusando conexão                             |
+| `server-error`          | 500 no catálogo e no detalhe                                    |
+| `flaky`                 | 503 nas 2 primeiras chamadas de cada rota                       |
+| `session-expired`       | Sessão expira 10s após o login                                  |
+| `forbidden`             | 403 ao consultar pedido                                         |
+| `signup-conflict`       | `novo@kurio.dev` já cadastrado                                  |
+| `favorites-fail`        | Falha ao favoritar/desfavoritar                                 |
+| `price-change-checkout` | Preço sobe 10% na revisão do pedido                             |
+| `sold-out-checkout`     | Edição esgota na revisão do pedido                              |
+| `order-timeout`         | Pedido gravado, resposta não chega (recupera pela idempotência) |
+| `payment-rejected`      | Pagamento recusado                                              |
+| `payment-slow`          | Pedido pendente por 20s                                         |
+| `wallet-refused`        | Carteira recusa a conexão                                       |
+
+### Reset e controle
+
+- **Resetar tudo**: botão no painel, ou `__kurioMocks.reset()` / `__kurioMocks.reset('slow')` no console.
+  Volta integralmente às fixtures e limpa o estado da aplicação (`kurio:*`).
+- `__kurioMocks.nft.update('emerald-ape-042', { price: '1.31' })` muda preço/estoque e emite `nft.updated`.
+- `__kurioMocks.orders.resolve(id, 'confirmed' | 'rejected')`, `__kurioMocks.session.expire()`,
+  `__kurioMocks.socket.drop()` / `.setOffline(true)` / `.replayLast()` / `.emitStale(id)`.
+- `__kurioMocks.getState()` mostra o banco, o log de requisições e os eventos emitidos.

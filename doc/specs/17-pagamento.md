@@ -38,7 +38,7 @@ interface CheckoutFacade {
 
 ### Revalidação
 
-1. **Abrir revisão** (`openReview`): valida formulário (foco no primeiro erro), exige carteira selecionada e conectada, faz `POST /quotes { network }` novo (nunca usa cache).
+1. **Abrir revisão** (`openReview`): valida formulário (foco no primeiro erro), exige carteira selecionada e conectada, faz `POST /quotes { network, purpose: 'review' }` novo (nunca usa cache). O `purpose: 'review'` marca a cotação da revisão: é o gatilho determinístico dos cenários `price-change-checkout` e `sold-out-checkout` (SPEC-06).
 2. Calcula `changes` comparando com a cotação exibida antes (`lastSeenQuote.hash`): preço por item, disponibilidade, cupom (expirado/removido), taxa e total. Se houver `issues` bloqueantes (esgotado/estoque insuficiente), mostra e oferece "Voltar ao carrinho".
 3. Se `changes` não vazio → diálogo mostra o diff ("1.19 → 1.31 ETH") e exige "Aceitar novos valores" antes de habilitar "Confirmar compra".
 4. Enquanto a revisão está aberta:

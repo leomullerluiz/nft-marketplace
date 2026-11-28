@@ -56,11 +56,11 @@ type Story = StoryObj<typeof meta>;
 
 /** Requisição mockada pelo MSW, router em memória e navegação por Link. */
 export const RequisicaoMockada: Story = {
-  parameters: { route: '/nft/emerald-ape-042', mockScenario: 'slow' },
+  parameters: { route: '/nft/emerald-ape-042', mockScenario: 'favorites-fail' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText('ok')).toBeInTheDocument();
-    await expect(canvas.getByText('slow')).toBeInTheDocument();
+    await expect(canvas.getByText('favorites-fail')).toBeInTheDocument();
     await expect(canvas.getByTestId('pathname')).toHaveTextContent('/nft/emerald-ape-042');
 
     await userEvent.click(canvas.getByRole('link', { name: 'Ir para o início' }));
