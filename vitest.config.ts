@@ -14,6 +14,8 @@ export default mergeConfig(
             include: ['src/**/*.test.{ts,tsx}'],
             setupFiles: ['src/test/setup.ts'],
             restoreMocks: true,
+            // Por padrão o Vitest esvazia CSS (inclusive `?raw`); tokens.test.ts lê o index.css.
+            css: { include: [/src\/index\.css/] },
             env: { VITE_ENABLE_MOCKS: 'false', VITE_MOCK_LATENCY: 'none' },
           },
         },

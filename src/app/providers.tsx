@@ -1,6 +1,7 @@
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { RouterProvider, type RouterHistory } from '@tanstack/react-router';
 import { useState } from 'react';
+import { LiveRegion } from '@/components/ui/live-region';
 import { Toaster } from '@/components/ui/sonner';
 import { QueryDevtools } from './devtools';
 import { createQueryClient } from './query-client';
@@ -20,6 +21,7 @@ export function AppProviders({ queryClient: injectedClient, history }: AppProvid
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
       <Toaster />
+      <LiveRegion />
       <QueryDevtools />
     </QueryClientProvider>
   );

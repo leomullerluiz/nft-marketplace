@@ -17,7 +17,7 @@ const ToggleGroup = React.forwardRef<
 >(({ className, variant, size, children, ...props }, ref) => (
   <ToggleGroupPrimitive.Root
     ref={ref}
-    className={cn('flex items-center justify-center gap-1', className)}
+    className={cn('flex flex-wrap items-center gap-2', className)}
     {...props}
   >
     <ToggleGroupContext.Provider value={{ variant, size }}>{children}</ToggleGroupContext.Provider>
@@ -26,29 +26,63 @@ const ToggleGroup = React.forwardRef<
 
 ToggleGroup.displayName = ToggleGroupPrimitive.Root.displayName;
 
+export interface ToggleGroupItemProps
+  extends
+    React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item>,
+    VariantProps<typeof toggleVariants> {
+  /**
+   * Opção esgotada: desabilitada, riscada e com o texto "Esgotada" visível,
+   * para o estado não depender só de cor. A navegação por setas a pula.
+   */
+  soldOut?: boolean;
+  soldOutLabel?: string;
+}
+
 const ToggleGroupItem = React.forwardRef<
   React.ElementRef<typeof ToggleGroupPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item> &
-    VariantProps<typeof toggleVariants>
->(({ className, children, variant, size, ...props }, ref) => {
-  const context = React.useContext(ToggleGroupContext);
+  ToggleGroupItemProps
+>(
+  (
+    {
+      className,
+      children,
+      variant,
+      size,
+      soldOut = false,
+      soldOutLabel = 'Esgotada',
+      disabled,
+      ...props
+    },
+    ref,
+  ) => {
+    const context = React.useContext(ToggleGroupContext);
 
-  return (
-    <ToggleGroupPrimitive.Item
-      ref={ref}
-      className={cn(
-        toggleVariants({
-          variant: context.variant || variant,
-          size: context.size || size,
-        }),
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </ToggleGroupPrimitive.Item>
-  );
-});
+    return (
+      <ToggleGroupPrimitive.Item
+        ref={ref}
+        disabled={disabled || soldOut}
+        className={cn(
+          toggleVariants({
+            variant: context.variant || variant,
+            size: context.size || size,
+          }),
+          soldOut && 'flex-col gap-0 py-1 leading-tight',
+          className,
+        )}
+        {...props}
+      >
+        {soldOut ? (
+          <>
+            <span className="line-through">{children}</span>
+            <span className="text-tiny font-medium">{soldOutLabel}</span>
+          </>
+        ) : (
+          children
+        )}
+      </ToggleGroupPrimitive.Item>
+    );
+  },
+);
 
 ToggleGroupItem.displayName = ToggleGroupPrimitive.Item.displayName;
 
