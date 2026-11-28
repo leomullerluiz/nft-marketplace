@@ -5,7 +5,7 @@
  * banco (storage ou fixtures) → agenda de pagamentos → worker → API de controle.
  */
 import { setupWorker } from 'msw/browser';
-import { loadDb } from './db/database';
+import { loadDb, persistOnPageExit } from './db/database';
 import { processDueOrders, rescheduleOrders } from './db/repositories/orders';
 import {
   installMockControl,
@@ -39,6 +39,7 @@ export async function startMocks(): Promise<void> {
     loadDb();
     activateScenario();
   }
+  persistOnPageExit();
   // Pagamentos que venceram enquanto a página estava fechada; os demais voltam à agenda.
   processDueOrders();
   rescheduleOrders();

@@ -7,6 +7,7 @@ import {
   mutate,
   nextSequence,
   persistNow,
+  persistOnPageExit,
   resetDb,
   schedulePersist,
   snapshotDb,
@@ -45,6 +46,29 @@ describe('banco simulado', () => {
     vi.advanceTimersByTime(100);
     expect(setItem.mock.calls.filter(([key]) => key === DB_STORAGE_KEY)).toHaveLength(1);
     setItem.mockRestore();
+  });
+
+  it('grava o pendente ao sair da página (refresh logo após uma mutação)', () => {
+    vi.useFakeTimers();
+    const stop = persistOnPageExit();
+    mutate((db) => db.newsletter.push('pagehide@kurio.dev'));
+    window.dispatchEvent(new Event('pagehide'));
+    expect(JSON.parse(localStorage.getItem(DB_STORAGE_KEY)!).newsletter).toContain(
+      'pagehide@kurio.dev',
+    );
+
+    mutate((db) => db.newsletter.push('oculta@kurio.dev'));
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(JSON.parse(localStorage.getItem(DB_STORAGE_KEY)!).newsletter).toContain(
+      'oculta@kurio.dev',
+    );
+
+    stop();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(setItem).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 
   it('versão de schema ou semente diferente → recria a partir das fixtures', () => {

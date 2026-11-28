@@ -1,0 +1,45 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+
+/**
+ * Base dos page objects: o que toda tela tem (título, header, barra inferior).
+ * Page objects representam telas e expõem ações de negócio, não componentes.
+ */
+export abstract class AppPage {
+  constructor(protected readonly page: Page) {}
+
+  /** `<h1>` do conteúdo principal. */
+  heading(): Locator {
+    return this.page.locator('#conteudo').getByRole('heading', { level: 1 });
+  }
+
+  async expectHeading(name: string | RegExp): Promise<void> {
+    await expect(this.heading()).toHaveText(name);
+  }
+
+  header(): Locator {
+    return this.page.getByRole('banner');
+  }
+
+  mainNav(): Locator {
+    return this.page.getByRole('navigation', { name: 'Principal' });
+  }
+
+  bottomNav(): Locator {
+    return this.page.getByRole('navigation', { name: 'Navegação inferior' });
+  }
+
+  /** Link do carrinho com contador ("Carrinho, 3 itens"), no header ou na barra inferior. */
+  cartLink(): Locator {
+    return this.page
+      .getByRole('link', { name: /^Carrinho, / })
+      .filter({ visible: true })
+      .first();
+  }
+
+  /** Busca do header (desktop ≥ 1024px). */
+  async search(term: string): Promise<void> {
+    const box = this.header().getByRole('searchbox', { name: 'Buscar NFTs' });
+    await box.fill(term);
+    await box.press('Enter');
+  }
+}

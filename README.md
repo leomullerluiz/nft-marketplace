@@ -26,26 +26,28 @@ Variáveis de ambiente estão documentadas em [.env.example](.env.example). Os a
 
 ## Comandos
 
-| Comando                           | O que faz                                                                |
-| --------------------------------- | ------------------------------------------------------------------------ |
-| `npm run dev`                     | Servidor de desenvolvimento com mocks (http://localhost:8080)            |
-| `npm run build`                   | Typecheck + build de produção                                            |
-| `npm run build:demo`              | Build de demonstração (mocks ligados), usado no deploy e no Lighthouse   |
-| `npm run preview`                 | Serve o build em http://localhost:4173                                   |
-| `npm run typecheck`               | Verificação de tipos (modo estrito)                                      |
-| `npm run lint`                    | ESLint, incluindo as fronteiras entre camadas                            |
-| `npm run format` / `format:check` | Prettier                                                                 |
-| `npm run storybook`               | Storybook em http://localhost:6006 (design system, docs e telas)         |
-| `npm run build-storybook`         | Storybook estático em `storybook-static/`                                |
-| `npm test`                        | Vitest em modo watch (unitários + stories)                               |
-| `npm run test:unit`               | Testes unitários (jsdom)                                                 |
-| `npm run test:coverage`           | Testes unitários com cobertura (`coverage/index.html`)                   |
-| `npm run test:stories`            | Cada story como teste em Chromium: render, `play` e acessibilidade (axe) |
-| `npm run test:e2e`                | Playwright (a partir da SPEC-08)                                         |
-| `npm run msw:init`                | Gera o service worker do MSW em `public/`                                |
+| Comando                           | O que faz                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------- |
+| `npm run dev`                     | Servidor de desenvolvimento com mocks (http://localhost:8080)             |
+| `npm run build`                   | Typecheck + build de produção                                             |
+| `npm run build:demo`              | Build de demonstração (mocks ligados), usado no deploy e no Lighthouse    |
+| `npm run preview`                 | Serve o build em http://localhost:4173                                    |
+| `npm run typecheck`               | Verificação de tipos (modo estrito)                                       |
+| `npm run lint`                    | ESLint, incluindo as fronteiras entre camadas                             |
+| `npm run format` / `format:check` | Prettier                                                                  |
+| `npm run storybook`               | Storybook em http://localhost:6006 (design system, docs e telas)          |
+| `npm run build-storybook`         | Storybook estático em `storybook-static/`                                 |
+| `npm test`                        | Vitest em modo watch (unitários + stories)                                |
+| `npm run test:unit`               | Testes unitários (jsdom)                                                  |
+| `npm run test:coverage`           | Testes unitários com cobertura (`coverage/index.html`)                    |
+| `npm run test:stories`            | Cada story como teste em Chromium: render, `play` e acessibilidade (axe)  |
+| `npm run test:e2e`                | Playwright: gera o build de teste, sobe o preview e roda desktop e mobile |
+| `npm run test:e2e:ui`             | Playwright em modo interativo                                             |
+| `npm run msw:init`                | Gera o service worker do MSW em `public/`                                 |
 
 O comando de auditoria Lighthouse entra na SPEC-21. `test:stories` e `test:e2e` precisam do
-Chromium do Playwright (`npx playwright install chromium`).
+Chromium do Playwright (`npx playwright install chromium`). O CI (`.github/workflows/ci.yml`) roda
+todas as verificações e publica `playwright-report/` e `coverage/` como artefatos.
 
 ## Rotas
 
@@ -61,6 +63,32 @@ Chromium do Playwright (`npx playwright install chromium`).
 Rotas privadas sem sessão redirecionam para `/entrar?redirect=<destino>`. Rota inexistente mostra
 o 404; NFT ou pedido inexistente mostra a mensagem específica. O deploy (Vercel) usa
 `vercel.json`: `build:demo` e rewrite SPA, para acesso direto e refresh em qualquer rota.
+
+## Testes E2E (Playwright)
+
+Rodam contra o build de teste (`.env.test`: MSW ligado, painel desligado, latência fixa) servido
+em http://localhost:4173, nos projetos `chromium-desktop` (1440×900) e `chromium-mobile`
+(390×844); `chromium-tablet` (768×1024) roda só os testes marcados `@responsive`. O relatório HTML
+fica em `playwright-report/`; falhas guardam trace, screenshot e vídeo em `test-results/`.
+
+```ts
+import { expect, test } from '../fixtures/test';
+
+test.use({ scenario: 'payment-rejected' }); // cenário do teste (padrão: "default")
+
+test('exemplo', async ({ page, mocks }) => {
+  await page.goto('/nft/emerald-ape-042');
+  await mocks.updateNft('emerald-ape-042', { price: '1.25' }); // banco + evento de socket
+  expect((await mocks.state()).orders).toHaveLength(0);
+});
+```
+
+- Cada teste começa com o banco simulado resetado e o cenário próprio; recarregar a página não
+  reseta (o refresh mantém o estado, como para o usuário).
+- `mocks` (`tests/e2e/fixtures/mocks.ts`) usa a mesma API de `window.__kurioMocks`.
+- `loginViaApi(page, 'ana')` entra sem passar pela tela; `page.clock` controla o tempo.
+- Page objects em `tests/e2e/pages/`, um arquivo de teste por cenário em `tests/e2e/specs/`.
+- `BASE_URL=https://… npx playwright test` roda contra outro endereço (ex.: o deploy).
 
 ## API simulada (MSW)
 

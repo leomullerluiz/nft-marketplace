@@ -50,6 +50,26 @@ export function persistNow(): void {
   }
 }
 
+/**
+ * Grava o que estiver pendente ao sair da página (refresh, fechar a aba,
+ * navegar para fora): sem isso, um refresh logo após uma mutação perdia a
+ * alteração ainda no debounce. Devolve a função que remove os listeners.
+ */
+export function persistOnPageExit(target: Window = window): () => void {
+  const flush = () => {
+    if (persistTimer) persistNow();
+  };
+  const onVisibility = () => {
+    if (target.document.visibilityState === 'hidden') flush();
+  };
+  target.addEventListener('pagehide', flush);
+  target.document.addEventListener('visibilitychange', onVisibility);
+  return () => {
+    target.removeEventListener('pagehide', flush);
+    target.document.removeEventListener('visibilitychange', onVisibility);
+  };
+}
+
 /** Agenda a gravação (debounce): várias mutações seguidas → uma escrita. */
 export function schedulePersist(): void {
   if (persistTimer) clearTimeout(persistTimer);

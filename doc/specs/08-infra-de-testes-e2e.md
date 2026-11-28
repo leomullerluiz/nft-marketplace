@@ -131,6 +131,19 @@ Workflow `.github/workflows/ci.yml` (opcional, recomendado): `npm ci` → `typec
 
 - Não se aplica a esta spec além de manter o `MocksController` tipado com a mesma interface de `src/mocks/control/api.ts` (importar o tipo, não duplicar).
 
+## Notas de implementação (28/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Reset por teste | O init script só prepara a aba no primeiro carregamento (marca `__e2e-booted` no `sessionStorage`) | `addInitScript` roda a cada navegação: sem a marca, todo refresh resetava o banco e não dava para testar persistência |
+| Persistência do banco simulado | Grava o pendente em `pagehide`/`visibilitychange` (`persistOnPageExit`) | Refresh logo após uma mutação perdia a alteração ainda no debounce (achado pelo teste de infra) |
+| `MocksController` | `page.evaluate` direto em `window.__kurioMocks`, tipos importados de `src/mocks/control/api.ts`; `ready()` antes de cada chamada | Sem duplicar a interface; chamadas antes do MSW assumir falhariam |
+| Login | `loginViaApi` (API simulada pela página + `localStorage['kurio:session']`, contrato da SPEC-09) e `loginViaUi` (formulário da SPEC-09) | Testes de outras features não dependem da tela de login |
+| Projetos | Desktop ignora `@mobile`, mobile ignora `@desktop`, tablet só `@responsive` | Tags da spec aplicadas pela config |
+| Servidor | `vite preview --strictPort`; `BASE_URL` externo desliga o `webServer` | Porta ocupada não troca silenciosamente; mesmo teste roda contra o deploy |
+| Testes de infra | `00-infra.spec.ts`: cenário por teste, refresh sem reset, reset, evento de socket, login por API, relógio, guard | A infra é testada como qualquer código; `--repeat-each 3` em paralelo: 60/60 |
+| CI | `.github/workflows/ci.yml` sem os testes `@visual` | Os visuais rodam no container oficial (SPEC-20) |
+
 ## Critérios de aceite
 
 - [ ] `npm run test:e2e` sobe o build de teste e roda o smoke nos projetos desktop e mobile.
