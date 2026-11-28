@@ -1,118 +1,48 @@
-# React Base
+# Kurio — Marketplace de NFTs
 
-## Project info
+Marketplace de NFTs em React + TypeScript com TanStack Router, TanStack Query, Axios, Socket.IO, Tailwind CSS, shadcn/ui, MSW, Playwright e Lighthouse.
 
-This project is a complete dashboard developed with React, TypeScript, Tailwind CSS, shadcn/ui and React Query. It supports themes (light and dark), navigation between pages, global state management and API integration for displaying dynamic data. The project is highly modular and uses good development practices, such as reusable components and separation of concerns.
+> README provisório. A versão completa (credenciais fictícias, cenários de mock, fluxos de falha) é escrita na [SPEC-22](doc/specs/22-deploy-e-documentacao.md).
 
-## Run
+## Documentação do projeto
 
-Make sure you have Node.js (version 16 or higher) and npm installed. If you don't, install them using nvm.
+- [Descritivo do projeto](doc/descritivo-do-projeto.md): requisitos e critérios de avaliação.
+- [Descritivo da interface](doc/descritivo-interface-kurio.md): Figma, tokens e componentes.
+- [Specs de implementação](doc/specs/00-visao-geral-e-convencoes.md): arquitetura (padrão Facade), convenções e ordem de implementação.
 
-### Clone
+## Requisitos
 
-``
-git clone <URL_DO_REPOSITORIO>
-``
-``
-cd <NOME_DO_PROJETO>
-``
+- Node.js 22.12+ (versão de referência em `.nvmrc`)
+- npm
 
-### Install Dependencies
+## Setup
 
-``
-npm install
-``
+```sh
+npm ci
+npx playwright install chromium   # necessário para testes E2E
+```
 
-### Run
+Variáveis de ambiente estão documentadas em [.env.example](.env.example). Os arquivos `.env.development`, `.env.demo` e `.env.test` já trazem os valores de cada modo; para sobrescrever localmente, crie um `.env.local`.
 
-``
-npm run dev
-``
-- Project will be available in http://localhost:8080/
+## Comandos
 
-## How to Add Features to the Project
+| Comando                           | O que faz                                                                |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`                     | Servidor de desenvolvimento com mocks (http://localhost:8080)            |
+| `npm run build`                   | Typecheck + build de produção                                            |
+| `npm run build:demo`              | Build de demonstração (mocks ligados), usado no deploy e no Lighthouse   |
+| `npm run preview`                 | Serve o build em http://localhost:4173                                   |
+| `npm run typecheck`               | Verificação de tipos (modo estrito)                                      |
+| `npm run lint`                    | ESLint, incluindo as fronteiras entre camadas                            |
+| `npm run format` / `format:check` | Prettier                                                                 |
+| `npm run storybook`               | Storybook em http://localhost:6006 (design system, docs e telas)         |
+| `npm run build-storybook`         | Storybook estático em `storybook-static/`                                |
+| `npm test`                        | Vitest em modo watch (unitários + stories)                               |
+| `npm run test:unit`               | Testes unitários (jsdom)                                                 |
+| `npm run test:coverage`           | Testes unitários com cobertura (`coverage/index.html`)                   |
+| `npm run test:stories`            | Cada story como teste em Chromium: render, `play` e acessibilidade (axe) |
+| `npm run test:e2e`                | Playwright (a partir da SPEC-08)                                         |
+| `npm run msw:init`                | Gera o service worker do MSW em `public/`                                |
 
-### Adding a New Screen
-
-1. **Create the Screen Component**:
-   - Navigate to the `src/pages` directory.
-   - Create a new file, e.g., `NewPage.tsx`:
-     ```tsx
-     // filepath: src/pages/NewPage.tsx
-     import React from "react";
-
-     const NewPage = () => {
-       return (
-         <div className="container py-10">
-           <h1 className="text-3xl font-bold">New Screen</h1>
-           <p className="text-muted-foreground">This is the content of the new screen.</p>
-         </div>
-       );
-     };
-
-     export default NewPage;
-     ```
-
-2. **Add the Screen to the Router**:
-   - Open `src/App.tsx`.
-   - Import the new screen:
-     ```tsx
-     import NewPage from "./pages/NewPage";
-     ```
-   - Add a new route inside the `<Routes>` component:
-     ```tsx
-     <Route path="/new-page" element={<NewPage />} />
-     ```
-
-3. **Test the Screen**:
-   - Run the development server (`npm run dev`) and navigate to `http://localhost:5173/new-page`.
-
----
-
-### Adding a New API Endpoint
-
-1. **Define the Endpoint**:
-   - Open [api.ts](http://_vscodecontentref_/0).
-   - Add the new endpoint to the `api` object:
-     ```ts
-     export const api = {
-       ...existingEndpoints,
-       newResource: {
-         getAll: () => fetchApi<NewResource[]>("/new-resource"),
-         getById: (id: number) => fetchApi<NewResource>(`/new-resource/${id}`),
-       },
-     };
-     ```
-
-2. **Use the Endpoint**:
-   - Use the new endpoint in a component or page:
-     ```tsx
-     import { useQuery } from "@tanstack/react-query";
-     import { api } from "@/services/api";
-
-     const { data, isLoading, error } = useQuery({
-       queryKey: ["newResource"],
-       queryFn: () => api.newResource.getAll(),
-     });
-     ```
-
----
-
-### Adding Navigation to the New Screen
-
-1. **Add a Navigation Link**:
-   - Open [sidebar.tsx](http://_vscodecontentref_/1).
-   - Add a new link to the sidebar:
-     ```tsx
-     <NavLink to="/new-page" className={({ isActive }) => getNavClass(isActive)}>
-       <Icon className="mr-2 h-4 w-4" />
-       New Screen
-     </NavLink>
-     ```
-
-2. **Test the Navigation**:
-   - Run the development server (`npm run dev`) and click the new link in the sidebar to navigate to the screen.
-
----
-
-With these steps, you can easily extend the project by adding new screens, API endpoints, and navigation links.
+O comando de auditoria Lighthouse entra na SPEC-21. `test:stories` e `test:e2e` precisam do
+Chromium do Playwright (`npx playwright install chromium`).
