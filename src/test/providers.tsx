@@ -1,0 +1,71 @@
+/**
+ * Providers de teste: QueryClient + router TanStack em memória, com o
+ * conteúdo do teste renderizado em qualquer rota (mesma ideia do decorator
+ * do Storybook). O router é carregado antes do render, então o conteúdo
+ * aparece já no primeiro render.
+ */
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+  type AnyRouter,
+} from '@tanstack/react-router';
+import { createContext, useContext, type ReactNode } from 'react';
+import { configureSessionBridge } from '@/services/http';
+import { createTestQueryClient } from './query-client';
+
+export interface ProviderOptions {
+  /** Caminho inicial do router em memória (default `/`). */
+  route?: string;
+  /** Simula usuário autenticado: o token vai nas requisições. */
+  session?: { token: string };
+  queryClient?: QueryClient;
+}
+
+const ContentContext = createContext<ReactNode>(null);
+
+function Content() {
+  return useContext(ContentContext);
+}
+
+export interface TestProviders {
+  queryClient: QueryClient;
+  router: AnyRouter;
+  Wrapper: (props: { children: ReactNode }) => ReactNode;
+}
+
+export async function createTestProviders(options: ProviderOptions = {}): Promise<TestProviders> {
+  const queryClient = options.queryClient ?? createTestQueryClient();
+  if (options.session) {
+    const { token } = options.session;
+    configureSessionBridge({ getToken: () => token });
+  }
+
+  const rootRoute = createRootRoute({ component: Content });
+  const anyPath = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '$',
+    component: () => null,
+  });
+  const router = createRouter({
+    routeTree: rootRoute.addChildren([anyPath]),
+    history: createMemoryHistory({ initialEntries: [options.route ?? '/'] }),
+    context: { queryClient },
+  });
+  await router.load();
+
+  function Wrapper({ children }: { children: ReactNode }) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <ContentContext.Provider value={children}>
+          <RouterProvider router={router} />
+        </ContentContext.Provider>
+      </QueryClientProvider>
+    );
+  }
+
+  return { queryClient, router, Wrapper };
+}

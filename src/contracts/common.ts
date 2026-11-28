@@ -2,6 +2,9 @@ import { z } from 'zod';
 
 export { EthStringSchema, type EthString } from '@/lib/eth';
 
+/** Header de rastreio enviado em toda requisição (aparece nos logs dos mocks). */
+export const REQUEST_ID_HEADER = 'X-Request-Id';
+
 export const IdSchema = z.string().min(1);
 
 /** ISO 8601 em UTC ("2026-07-29T12:00:00.000Z"), como `Date#toISOString`. */

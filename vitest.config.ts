@@ -107,6 +107,8 @@ export default mergeConfig(
           branches: 75,
           'src/lib/**': { lines: 90, branches: 90 },
           'src/contracts/**': { lines: 90, branches: 90 },
+          'src/services/**': { lines: 80, branches: 80 },
+          'src/facades/**': { lines: 80, branches: 80 },
         },
         reporter: ['text', 'html', 'json-summary'],
       },

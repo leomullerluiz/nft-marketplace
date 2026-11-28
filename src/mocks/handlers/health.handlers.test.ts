@@ -1,28 +1,23 @@
-import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { api } from '@/services/api';
 import { resetScenarioMemory, setActiveScenario } from '../scenario-selection';
-import { handlers } from './index';
 
-// O servidor MSW compartilhado (src/test/msw-server.ts) entra na SPEC-06.
-const server = setupServer(...handlers);
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
-afterEach(() => {
-  server.resetHandlers();
-  resetScenarioMemory();
-});
-afterAll(() => server.close());
+// Usa o servidor MSW compartilhado (src/test/msw-server.ts) e o cliente real.
+afterEach(() => resetScenarioMemory());
 
 describe('GET /api/health', () => {
   it('responde que os mocks estão ativos com o cenário padrão', async () => {
-    const response = await fetch(new URL('/api/health', location.origin));
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ status: 'ok', mocks: true, scenario: ['default'] });
+    await expect(api.health.check()).resolves.toEqual({
+      status: 'ok',
+      mocks: true,
+      scenario: ['default'],
+    });
   });
 
   it('reflete o cenário selecionado', async () => {
     setActiveScenario(['slow', 'favorites-fail']);
-    const response = await fetch(new URL('/api/health', location.origin));
-    expect(await response.json()).toMatchObject({ scenario: ['slow', 'favorites-fail'] });
+    await expect(api.health.check()).resolves.toMatchObject({
+      scenario: ['slow', 'favorites-fail'],
+    });
   });
 });

@@ -81,7 +81,12 @@ export default tseslint.config(
   {
     // shadcn/ui exporta variantes (cva) junto dos componentes; stories e config do
     // Storybook exportam metadados e decorators (fast refresh não se aplica).
-    files: ['src/components/ui/**/*.tsx', '**/*.stories.tsx', '.storybook/**/*.tsx'],
+    files: [
+      'src/components/ui/**/*.tsx',
+      '**/*.stories.tsx',
+      '.storybook/**/*.tsx',
+      'src/test/**/*.tsx',
+    ],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
@@ -90,13 +95,32 @@ export default tseslint.config(
   },
   { files: ['src/pages/**/*.{ts,tsx}'], rules: restrict([NO_HTTP, NO_QUERY, NO_MOCKS]) },
   { files: ['src/routes/**/*.{ts,tsx}'], rules: restrict([NO_HTTP, NO_MOCKS]) },
-  { files: ['src/facades/**/*.{ts,tsx}'], rules: restrict([NO_UI, NO_MOCKS]) },
+  {
+    files: ['src/facades/**/*.{ts,tsx}'],
+    rules: restrict([
+      NO_UI,
+      NO_MOCKS,
+      { group: ['axios'], message: 'Facades chamam a API via `api` (@/services/api).' },
+    ]),
+  },
   { files: ['src/services/**/*.{ts,tsx}'], rules: restrict([NO_UI, NO_STATE, NO_MOCKS]) },
   {
     files: ['src/contracts/**/*.{ts,tsx}', 'src/lib/**/*.{ts,tsx}'],
     rules: restrict([NO_UI, NO_STATE, NO_HTTP, NO_MOCKS]),
   },
   { files: ['src/mocks/**/*.{ts,tsx}'], rules: restrict([NO_UI, NO_STATE, NO_APP]) },
+  {
+    // Todo HTTP da aplicação passa pelo cliente Axios (SPEC-05).
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/mocks/**', 'src/**/*.test.{ts,tsx}', 'src/test/**'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        { name: 'fetch', message: 'Use o cliente `http` (Axios) de @/services/http.' },
+        { name: 'XMLHttpRequest', message: 'Use o cliente `http` (Axios) de @/services/http.' },
+      ],
+    },
+  },
   {
     // Testes podem montar qualquer camada.
     files: ['src/**/*.test.{ts,tsx}', 'src/test/**/*.{ts,tsx}'],

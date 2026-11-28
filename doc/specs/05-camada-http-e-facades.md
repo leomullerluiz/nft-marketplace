@@ -233,6 +233,27 @@ src/test/
 
 - `retry` só para `AppError.retryable` e no máximo 2 vezes; 404 e 422 não retentam.
 
+## Notas de implementação (28/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Headers padrão | Só `Accept: application/json` (não `Content-Type`) | Com `Content-Type: application/json` fixo, o Axios 1.x converte `FormData` em JSON: o upload de avatar quebraria. O Axios já põe JSON em corpos de objeto |
+| `AppError` | Construtor com objeto (`new AppError({ code, ... })`), mensagens padrão em pt-BR por código, `isAuth()`, `is(...)`, `isAbort()`; mantém `cause` | Mais legível que 7 parâmetros posicionais |
+| Erro sem envelope | Código inferido pelo status (400, 401, 403, 404, 408, 422, 429, 503; resto `INTERNAL_ERROR`) | Proxy/servidor fora do contrato ainda gera erro coerente |
+| Expiração de sessão | `SESSION_EXPIRED`, ou `UNAUTHENTICATED` quando havia token; aviso único por token (`sessionBridge.notifyExpired`) | N requisições paralelas → 1 aviso; novo login reabilita |
+| `sessionBridge` | `configureSessionBridge({ getToken, getCartToken, onExpired })`; padrão: sem token e `X-Cart-Token` em `localStorage['kurio:cart-token']` | A SPEC-09 só pluga o provedor de sessão |
+| Services | Todos os recursos já implementados (auth, nfts, favorites, cart, quotes, orders, profile, wallets, newsletter, health) | Contratos já existiam; cada service é fino |
+| `orders.create` | Devolve `{ order, replayed }` a partir do header `Idempotent-Replayed` | A SPEC-18 distingue pedido novo de recuperado |
+| `serializeCatalogQuery` | Listas em CSV **ordenado**; vazios omitidos | Mesma consulta gera sempre a mesma URL |
+| QueryClient | `shouldRetryQuery` / `queryRetryDelay` exportados; `Register.defaultError = AppError`; `queryMeta.silent` | Política testável; `error` das queries já tipado como `AppError` |
+| Erro em segundo plano | Toast só se a query já tinha dados; ignora `ABORTED`, sessão e `meta.silent` | Na primeira carga, a tela mostra o `ErrorState` |
+| `notify` | `success/error/info/warning` = toast (o sonner já é `aria-live`); `announce` = só `LiveRegion` | Chamar os dois duplicaria a leitura no leitor de tela |
+| Facades base | `facades/shared`: `toViewState`, `toFacadeState`, `Facade<T>`, `rootKeys`, `cartScope` | Regra única de estado de view e raízes de keys para a limpeza da SPEC-09 |
+| Lint extra | `fetch`/`XMLHttpRequest` proibidos no app (exceto mocks/testes); `axios` proibido em facades | "Nenhum `fetch` direto" vira regra automática |
+| MSW em testes | Servidor global em `src/test/setup.ts` (`onUnhandledRequest: 'error'`) com os handlers do app; `apiUrl()` para handlers de teste | Base para a SPEC-06; requisição sem handler falha o teste |
+| Limitações do ambiente de teste | (1) O interceptador de XHR do MSW em Node não aplica `timeout`: o teste de timeout usa o adaptador `fetch` do Axios. (2) `File` do jsdom → `FormData` do Node perde nome e bytes: o teste de avatar verifica campo e tipo | No navegador ambos funcionam; o upload real fica no E2E da SPEC-14 |
+| Helpers | `createTestProviders`, `renderWithProviders`, `renderHookWithProviders` (async: o router carrega antes do render) | Conteúdo aparece no primeiro render, sem `waitFor` extra |
+
 ## Critérios de aceite
 
 - [ ] Nenhum `fetch` direto; todo HTTP passa por `http` (Axios).

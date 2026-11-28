@@ -1,12 +1,20 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach, expect } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect } from 'vitest';
 import * as axeMatchers from 'vitest-axe/matchers';
+import { resetSessionBridge } from '@/services/http';
+import { server } from './msw-server';
 
 expect.extend(axeMatchers);
 
+// MSW em Node com os handlers do app. Requisição sem handler falha o teste.
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterAll(() => server.close());
+
 afterEach(() => {
   cleanup();
+  server.resetHandlers();
+  resetSessionBridge();
   localStorage.clear();
   sessionStorage.clear();
 });
