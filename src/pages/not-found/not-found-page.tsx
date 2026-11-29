@@ -1,5 +1,5 @@
 import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router';
-import { SearchX, TriangleAlert } from 'lucide-react';
+import { SearchX, ShieldAlert, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PageContainer } from '@/components/layout/basics';
 import { NftCard } from '@/components/marketplace/catalog';
@@ -91,13 +91,31 @@ function NftSuggestions() {
   );
 }
 
-/** 404 por recurso: pedido inexistente ou de outra conta. */
+/** 404 por recurso: pedido inexistente. */
 export function OrderNotFoundPage() {
   return (
     <StatusPage
       icon={<SearchX aria-hidden="true" className="size-8" />}
       title="Pedido não encontrado"
-      description="Não encontramos este pedido na sua conta."
+      description="Não encontramos este pedido. Confira o endereço ou volte ao início."
+    >
+      <Button asChild>
+        <Link to="/">Voltar ao início</Link>
+      </Button>
+      <Button asChild variant="link">
+        <Link to="/carrinho">Ir para o carrinho</Link>
+      </Button>
+    </StatusPage>
+  );
+}
+
+/** 403: pedido de outra conta (ou acesso negado pelo servidor). */
+export function OrderForbiddenPage() {
+  return (
+    <StatusPage
+      icon={<ShieldAlert aria-hidden="true" className="size-8" />}
+      title="Este pedido não pertence à sua conta"
+      description="Entre com a conta que fez a compra para ver o pedido."
     >
       <Button asChild>
         <Link to="/">Voltar ao início</Link>

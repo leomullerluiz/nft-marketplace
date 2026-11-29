@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { attemptKey } from '@/facades/orders';
 import { activateScenario } from '@/mocks/scenarios/runtime';
 import { api } from '@/services/api';
 import { renderApp } from '@/test/app';
@@ -17,6 +18,28 @@ describe('CheckoutPage', () => {
       initialAuth: await loginAs('ana'),
     });
     await waitFor(() => expect(router.state.location.pathname).toBe('/carrinho'));
+  });
+
+  it('tentativa com pedido já criado: volta para o pedido (nunca outra compra)', async () => {
+    const auth = await withItem();
+    localStorage.setItem(
+      attemptKey(auth.user.id),
+      JSON.stringify({
+        idempotencyKey: '9b2f4c1e-7a3d-4e8b-9c0f-1a2b3c4d5e6f',
+        payloadHash: 'abc12345',
+        payload: {
+          quoteId: 'quote-1',
+          quoteHash: 'qh_12345678',
+          walletId: 'w-ana-primary',
+          network: 'ethereum',
+          collector: { displayName: 'Ana Lima', username: 'ana', email: 'ana@kurio.dev' },
+        },
+        orderId: 'order-0042',
+        createdAt: new Date().toISOString(),
+      }),
+    );
+    const { router } = await renderApp('/checkout/pagamento', { initialAuth: auth });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/pedidos/order-0042'));
   });
 
   it('sem carteira cadastrada: leva ao cadastro com volta ao pagamento', async () => {

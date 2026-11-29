@@ -11,6 +11,7 @@ import { sampleNftUpdatedEvent } from '@/test/contract-samples';
 import { loginAs } from '@/test/mock-auth';
 import { server } from '@/test/msw-server';
 import { renderHookWithProviders } from '@/test/render';
+import { readAttempt } from '../orders/attempt-store';
 import { createChangeFeed, type RealtimeRuntime } from '../realtime';
 import { BLOCK_REASONS } from './can-confirm';
 import { checkoutDraftKey, DRAFT_DEBOUNCE_MS } from './checkout-draft';
@@ -214,7 +215,7 @@ describe('useCheckoutFacade', () => {
     expect(result.current.canConfirm).toBe(true);
   });
 
-  it('confirmar: cria o pedido pendente e apaga o rascunho; cliques repetidos = 1 envio', async () => {
+  it('confirmar: cria o pedido pendente e guarda a tentativa; cliques repetidos = 1 envio', async () => {
     const spy = vi.spyOn(api.orders, 'create');
     const { result, auth } = await setup();
     await connectAndReview(result);
@@ -231,7 +232,9 @@ describe('useCheckoutFacade', () => {
       network: 'ethereum',
       collector: { displayName: 'Ana Lima', username: 'ana', email: 'ana@kurio.dev' },
     });
-    expect(sessionStorage.getItem(checkoutDraftKey(auth.user.id))).toBeNull();
+    // Rascunho fica até a confirmação (recusa → "Tentar novamente" volta com os dados).
+    expect(sessionStorage.getItem(checkoutDraftKey(auth.user.id))).not.toBeNull();
+    expect(readAttempt(auth.user.id)).toMatchObject({ orderId: orders[0]!.id });
     spy.mockRestore();
   });
 

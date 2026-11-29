@@ -1,11 +1,14 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { hasCheckoutItems } from '@/facades/checkout';
+import { attemptOrderId } from '@/facades/orders';
 import { notify } from '@/lib/notify';
 import { CheckoutPage } from '@/pages/checkout/checkout-page';
 
 export const Route = createFileRoute('/_auth/checkout/pagamento')({
-  // Tentativa de pedido pendente → `/pedidos/$orderId`: SPEC-18.
   beforeLoad: async ({ context, preload }) => {
+    // Pedido já criado e ainda acompanhado: volta para ele (nunca uma segunda compra).
+    const orderId = attemptOrderId(context.user.id);
+    if (orderId) throw redirect({ to: '/pedidos/$orderId', params: { orderId }, replace: true });
     if (await hasCheckoutItems(context.queryClient, context.user.id)) return;
     if (!preload) notify.info('Seu carrinho está vazio. Adicione um NFT para ir ao pagamento.');
     throw redirect({ to: '/carrinho', replace: true });

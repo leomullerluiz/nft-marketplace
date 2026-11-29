@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
+import { registerOrderEffects } from '@/facades/orders';
 import { createChangeFeed, RealtimeContext, registerNftEffects } from '@/facades/realtime';
 import { useSessionRuntime } from '@/facades/session';
 import { createRealtimeClient, type RealtimeClientOptions } from '@/realtime';
@@ -14,7 +15,7 @@ interface RealtimeProviderProps {
 /**
  * Liga o cliente de tempo real à sessão (dentro do `SessionProvider`): conecta
  * como visitante ou usuário e troca de instância a cada mudança de sessão.
- * Registra os efeitos de `nft.updated` e reconcilia com REST ao reconectar.
+ * Registra os efeitos de `nft.updated` e `order.updated` e reconcilia com REST ao reconectar.
  */
 export function RealtimeProvider({ children, clientOptions }: RealtimeProviderProps) {
   const queryClient = useQueryClient();
@@ -42,6 +43,7 @@ export function RealtimeProvider({ children, clientOptions }: RealtimeProviderPr
       client.resetSession(store.getToken(), userIdOf());
     });
     const unregisterEffects = registerNftEffects(client, queryClient, changes);
+    const unregisterOrders = registerOrderEffects(client, queryClient, userIdOf);
     const unobserve = observeRestVersions(client, queryClient);
     const online = () => {
       client.reconnectNow();
@@ -51,6 +53,7 @@ export function RealtimeProvider({ children, clientOptions }: RealtimeProviderPr
     return () => {
       unsubscribeSession();
       unregisterEffects();
+      unregisterOrders();
       unobserve();
       window.removeEventListener('online', online);
       client.stop();

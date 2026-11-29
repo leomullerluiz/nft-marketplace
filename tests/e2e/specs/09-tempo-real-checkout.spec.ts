@@ -2,24 +2,10 @@
  * SPEC-17 — pagamento (§9.9): revalidação da revisão com tempo real,
  * esgotado, expiração da cotação, carteira recusada e validação do formulário.
  */
-import type { Page } from '@playwright/test';
-import { loginViaApi } from '../fixtures/auth';
-import { addUserCartItem } from '../fixtures/cart';
+import { anaAtCheckout, CHECKOUT_NFT } from '../fixtures/checkout';
 import { expect, test } from '../fixtures/test';
-import { CheckoutPage } from '../pages';
 
-const NFT = 'emerald-ape-042';
-
-/** Ana logada, com 1 unidade da edição 1/50 no carrinho, na tela de pagamento. */
-async function anaAtCheckout(page: Page): Promise<CheckoutPage> {
-  await page.goto('/');
-  const auth = await loginViaApi(page, 'ana');
-  await addUserCartItem(page, auth.session.token, { nftId: NFT, editionId: '1-50', quantity: 1 });
-  const checkout = new CheckoutPage(page);
-  await checkout.goto();
-  await expect(checkout.wallets()).toBeVisible();
-  return checkout;
-}
+const NFT = CHECKOUT_NFT;
 
 test.describe('pagamento', () => {
   test('preço muda na revisão: bloqueia, atualiza com antes/depois e só confirma após aceitar @desktop', async ({

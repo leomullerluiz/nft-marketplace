@@ -62,6 +62,9 @@ export interface OrderReviewDialogProps {
   canConfirm: boolean;
   blockReason: string | null;
   submitting?: boolean;
+  /** Fase do envio: `verifying` após timeout; `failed` com retentativas esgotadas. */
+  submission?: 'idle' | 'sending' | 'verifying' | 'failed';
+  onRetrySubmission?: () => void;
   /** Aviso da última tentativa (texto). */
   notice?: string | null;
   onConfirm: () => void;
@@ -189,6 +192,8 @@ function Body({
   canConfirm,
   blockReason,
   submitting = false,
+  submission = 'idle',
+  onRetrySubmission,
   notice,
   onConfirm,
   onRefresh,
@@ -300,6 +305,11 @@ function Body({
           <Button type="button" size="lg" onClick={onBackToCart}>
             Voltar ao carrinho
           </Button>
+        ) : submission === 'failed' && !submitting ? (
+          // Envio sem resposta: reenvia a mesma tentativa (nunca outra compra).
+          <Button type="button" size="lg" onClick={onRetrySubmission}>
+            Tentar novamente
+          </Button>
         ) : (
           <Button
             type="button"
@@ -312,7 +322,12 @@ function Body({
             Confirmar compra
           </Button>
         )}
-        {blockReason && !submitting && !blocked && (
+        {submitting && submission === 'verifying' && (
+          <p role="status" className="text-center text-caption text-muted-foreground">
+            Verificando seu pedido…
+          </p>
+        )}
+        {blockReason && !submitting && !blocked && submission !== 'failed' && (
           <p id={reasonId} className="text-center text-caption text-muted-foreground">
             {blockReason}
           </p>

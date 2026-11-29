@@ -20,10 +20,10 @@ import {
 } from '@/contracts';
 import { announce } from '@/lib/announce';
 import { compare } from '@/lib/eth';
-import { createUuid } from '@/lib/ids';
 import { api } from '@/services/api';
 import { normalizeError, type AppError } from '@/services/http';
 import { useCartFacade, type CartFacade } from '../cart/use-cart-facade';
+import { useCreateOrder, type CreateOrderPhase } from '../orders/use-create-order';
 import { useSessionUserId } from '../cart/use-cart-scope';
 import { profileQueries } from '../profile/profile.queries';
 import { useQuoteFacade, type QuoteFacade } from '../quote/use-quote-facade';
@@ -31,12 +31,7 @@ import { useRealtimeSubscription } from '../realtime/use-realtime-subscription';
 import { useWalletConnection, type WalletConnectionFacade } from '../wallets/use-wallet-connection';
 import { useWalletsFacade, type WalletsFacade } from '../wallets/use-wallets-facade';
 import { confirmState, type CheckoutStep } from './can-confirm';
-import {
-  DRAFT_DEBOUNCE_MS,
-  readCheckoutDraft,
-  removeCheckoutDraft,
-  writeCheckoutDraft,
-} from './checkout-draft';
+import { DRAFT_DEBOUNCE_MS, readCheckoutDraft, writeCheckoutDraft } from './checkout-draft';
 import { diffQuotes, type QuoteChange } from './quote-diff';
 
 export type OpenReviewResult = 'opened' | 'invalid-form' | 'no-wallet' | 'disconnected';
@@ -90,8 +85,18 @@ export interface CheckoutFacade {
   review: CheckoutReview;
   canConfirm: boolean;
   blockReason: string | null;
-  /** Cria o pedido (a idempotência completa e os estados ficam na SPEC-18). */
+  /** Cria o pedido com idempotência (mesmo corpo, mesma chave; retentativas em timeout). */
   confirm(): Promise<Order | null>;
+  /** Envio em andamento: `verifying` após timeout; `failed` com retentativas esgotadas. */
+  submission: {
+    phase: CreateOrderPhase;
+    /** "Tentar novamente": reenvia a mesma tentativa (nunca cria outra compra). */
+    retry(): Promise<Order | null>;
+  };
+  /** Há tentativa salva sem resposta (ex.: refresh durante o envio). */
+  hasPendingAttempt(): boolean;
+  /** Ao abrir a página: reenvia a tentativa salva para recuperar o pedido. */
+  resumeAttempt(): Promise<Order | null>;
 }
 
 interface ReviewState {
@@ -124,7 +129,11 @@ export const CHECKOUT_MESSAGES = {
   unavailable: 'Alguns itens ficaram indisponíveis enquanto você revisava.',
   reviewFailed: 'Não foi possível calcular os valores. Tente atualizar.',
   submitFailed: 'Não foi possível enviar o pedido. Tente novamente.',
+  verifying: 'Verificando seu pedido…',
+  unconfirmed: 'Não conseguimos confirmar o envio. Tentar novamente não cria outra compra.',
 } as const;
+
+const TRANSIENT_SUBMIT = new Set(['TIMEOUT', 'NETWORK_ERROR']);
 
 const QUOTE_CONFLICTS: Record<string, string> = {
   QUOTE_OUTDATED: CHECKOUT_MESSAGES.outdated,
@@ -211,14 +220,12 @@ export function useCheckoutFacade(): CheckoutFacade {
   }, [profile.data, form]);
 
   // Rascunho: salvo com debounce; gravado na hora ao sair da página (ex.: sessão expirou).
-  const draftEnabled = useRef(true);
   const choices = useRef({ walletId: walletChoice, network: networkChoice });
   const scheduleDraft = useRef<() => void>(() => {});
   useEffect(() => {
     if (!userId) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const save = () => {
-      if (!draftEnabled.current) return;
       writeCheckoutDraft(userId, { values: form.getValues(), ...choices.current });
     };
     const schedule = () => {
@@ -349,14 +356,19 @@ export function useCheckoutFacade(): CheckoutFacade {
     acknowledged: review.acknowledged,
   });
 
-  // Confirmação: cliques repetidos recebem a mesma promise; mesmo corpo, mesma chave.
+  // Confirmação (SPEC-18): a tentativa persistida garante a mesma chave para o
+  // mesmo corpo; cliques repetidos recebem a mesma promise.
+  const createOrder = useCreateOrder();
   const inFlight = useRef<Promise<Order | null> | null>(null);
-  const attempt = useRef<{ payload: string; key: string } | null>(null);
 
   const handleConfirmError = async (error: AppError) => {
     const fresh = QuoteSchema.safeParse(error.details.quote);
     const conflict = QUOTE_CONFLICTS[error.code];
-    if (conflict && fresh.success) {
+    if (TRANSIENT_SUBMIT.has(error.code)) {
+      // Retentativas esgotadas: a revisão oferece "Tentar novamente" (mesma chave).
+      setReview((state) => ({ ...state, notice: CHECKOUT_MESSAGES.unconfirmed }));
+      announce(CHECKOUT_MESSAGES.unconfirmed);
+    } else if (conflict && fresh.success) {
       applyReviewQuote(fresh.data, conflict);
     } else if (error.code === 'WALLET_DISCONNECTED') {
       await connection.disconnect();
@@ -367,6 +379,21 @@ export function useCheckoutFacade(): CheckoutFacade {
       announce(error.message || CHECKOUT_MESSAGES.submitFailed);
     }
     setStep('reviewing');
+  };
+
+  const track = (send: () => Promise<Order | null>): Promise<Order | null> => {
+    if (inFlight.current) return inFlight.current;
+    setStep('submitting');
+    const run = send()
+      .catch(async (cause: unknown) => {
+        await handleConfirmError(normalizeError(cause));
+        return null;
+      })
+      .finally(() => {
+        inFlight.current = null;
+      });
+    inFlight.current = run;
+    return run;
   };
 
   const confirm = (): Promise<Order | null> => {
@@ -382,27 +409,7 @@ export function useCheckoutFacade(): CheckoutFacade {
       network,
       ...toCreateOrderCollector(values.data),
     };
-    const serialized = JSON.stringify(payload);
-    if (attempt.current?.payload !== serialized) {
-      attempt.current = { payload: serialized, key: createUuid() };
-    }
-    setStep('submitting');
-    const run = api.orders
-      .create(payload, attempt.current.key)
-      .then(({ order }) => {
-        draftEnabled.current = false;
-        removeCheckoutDraft(userId);
-        return order;
-      })
-      .catch(async (cause: unknown) => {
-        await handleConfirmError(normalizeError(cause));
-        return null;
-      })
-      .finally(() => {
-        inFlight.current = null;
-      });
-    inFlight.current = run;
-    return run;
+    return track(() => createOrder.submit(payload));
   };
 
   return {
@@ -462,5 +469,12 @@ export function useCheckoutFacade(): CheckoutFacade {
     canConfirm,
     blockReason,
     confirm,
+    submission: {
+      phase: createOrder.phase,
+      retry: () => track(() => createOrder.resume()),
+    },
+    hasPendingAttempt: createOrder.hasPendingAttempt,
+    resumeAttempt: () =>
+      createOrder.hasPendingAttempt() ? track(() => createOrder.resume()) : Promise.resolve(null),
   };
 }

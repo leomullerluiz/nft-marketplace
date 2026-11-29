@@ -20,3 +20,5 @@ export {
   type WalletConnectionProps,
   type WalletConnectionState,
 } from './wallet-connection';
+export { SimulatedTxDialog, type SimulatedTxDialogProps } from './simulated-tx-dialog';
+export { TransactionReceipt, type TransactionReceiptProps } from './transaction-receipt';

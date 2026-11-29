@@ -31,10 +31,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
 import {
   NETWORK_LABELS,
   WALLET_PROVIDER_LABELS,
   type CollectorFormValues,
+  type Order,
   type Wallet,
 } from '@/contracts';
 import { WIDE_QUERY } from '@/facades/catalog';
@@ -226,10 +228,18 @@ export function CheckoutPage() {
     if (result === 'no-wallet' || result === 'disconnected') focusWallets();
   };
 
-  const confirm = async () => {
-    const order = await checkout.confirm();
+  const goToOrder = (order: Order | null) => {
     if (order) void navigate({ to: '/pedidos/$orderId', params: { orderId: order.id } });
   };
+  const confirm = async () => goToOrder(await checkout.confirm());
+
+  // Refresh durante o envio: reenvia a tentativa salva (mesma chave) e recupera o pedido.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current) return;
+    resumed.current = true;
+    void checkout.resumeAttempt().then(goToOrder);
+  });
 
   const items = cart.data?.items ?? [];
   const summary = (
@@ -382,11 +392,31 @@ export function CheckoutPage() {
           </Breadcrumb>
         )}
         <h1 className={cn('text-display-sm', !wide && 'sr-only')}>Pagamento</h1>
+        {checkout.step === 'submitting' && !review.quote && (
+          <p
+            role="status"
+            className="flex items-center gap-2 rounded-md border border-border bg-card px-4 py-3 text-body"
+          >
+            <Spinner className="size-5" />
+            Verificando seu pedido…
+          </p>
+        )}
+        {checkout.submission.phase === 'failed' && !review.quote && (
+          <div
+            role="alert"
+            className="grid justify-items-start gap-3 rounded-md border border-amber/60 bg-secondary px-4 py-3 text-body"
+          >
+            Não conseguimos confirmar o envio do seu pedido. Tentar novamente não cria outra compra.
+            <Button type="button" onClick={() => void checkout.submission.retry().then(goToOrder)}>
+              Tentar novamente
+            </Button>
+          </div>
+        )}
         {content}
       </PageContainer>
 
       <OrderReviewDialog
-        open={checkout.step !== 'editing'}
+        open={checkout.step !== 'editing' && (review.quote !== null || review.loading)}
         onOpenChange={(open) => !open && review.close()}
         variant={wide ? 'dialog' : 'drawer'}
         quote={review.quote}
@@ -403,6 +433,8 @@ export function CheckoutPage() {
         canConfirm={checkout.canConfirm}
         blockReason={checkout.blockReason}
         submitting={checkout.step === 'submitting'}
+        submission={checkout.submission.phase}
+        onRetrySubmission={() => void checkout.submission.retry().then(goToOrder)}
         notice={review.notice}
         onConfirm={() => void confirm()}
         onRefresh={() => void review.refresh()}

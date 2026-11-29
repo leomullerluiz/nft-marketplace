@@ -19,19 +19,27 @@ export const orderQueries = {
     }),
 };
 
+export type OrderLoad =
+  { status: 'ok'; order: Order } | { status: 'not-found' } | { status: 'forbidden' };
+
 /**
- * Para o loader de `/pedidos/:orderId`: o pedido, ou `null` se não existir
- * (ou não for do usuário) — a rota mostra o 404 específico.
+ * Para o loader de `/pedidos/:orderId`: o pedido, ou o motivo de não poder
+ * mostrá-lo (inexistente ou de outra conta), cada um com a sua mensagem.
  */
-export async function ensureOrderDetail(
+export async function loadOrder(
   queryClient: QueryClient,
   userId: string,
   id: string,
-): Promise<Order | null> {
+): Promise<OrderLoad> {
   try {
-    return await queryClient.ensureQueryData(orderQueries.detail(userId, id));
+    return {
+      status: 'ok',
+      order: await queryClient.ensureQueryData(orderQueries.detail(userId, id)),
+    };
   } catch (error) {
-    if (error instanceof AppError && error.code === 'ORDER_NOT_FOUND') return null;
+    if (error instanceof AppError && error.code === 'ORDER_NOT_FOUND')
+      return { status: 'not-found' };
+    if (error instanceof AppError && error.code === 'FORBIDDEN') return { status: 'forbidden' };
     throw error;
   }
 }

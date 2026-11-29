@@ -20,9 +20,16 @@ export const ordersService = {
    * Criação idempotente: repetir com a mesma chave e o mesmo corpo devolve o
    * mesmo pedido; mesma chave com corpo diferente → 409 IDEMPOTENCY_CONFLICT.
    */
-  create: (input: CreateOrderInput, idempotencyKey: string): Promise<CreateOrderResult> =>
+  create: (
+    input: CreateOrderInput,
+    idempotencyKey: string,
+    options: { signal?: AbortSignal } = {},
+  ): Promise<CreateOrderResult> =>
     http
-      .post('/orders', input, { headers: { [IDEMPOTENCY_KEY_HEADER]: idempotencyKey } })
+      .post('/orders', input, {
+        headers: { [IDEMPOTENCY_KEY_HEADER]: idempotencyKey },
+        signal: options.signal,
+      })
       .then((r) => ({
         order: parseResponse(OrderSchema, r.data, 'POST /orders'),
         replayed: String(r.headers[IDEMPOTENT_REPLAYED_HEADER.toLowerCase()]) === 'true',

@@ -1,21 +1,21 @@
-import { createFileRoute, notFound } from '@tanstack/react-router';
-import { ensureOrderDetail } from '@/facades/order';
-import { OrderNotFoundPage } from '@/pages/not-found/not-found-page';
-import { OrderStatusPage } from '@/pages/placeholders';
+import { createFileRoute } from '@tanstack/react-router';
+import { loadOrder } from '@/facades/orders';
+import { OrderStatusPage } from '@/pages/orders/order-status-page';
+import { OrderForbiddenPage, OrderNotFoundPage } from '@/pages/not-found/not-found-page';
 
 export const Route = createFileRoute('/_auth/pedidos/$orderId')({
   loader: async ({ context, params }) => {
-    const order = await ensureOrderDetail(context.queryClient, context.user.id, params.orderId);
-    if (!order) throw notFound();
-    return { orderId: order.id };
+    const result = await loadOrder(context.queryClient, context.user.id, params.orderId);
+    return { orderId: params.orderId, access: result.status };
   },
   head: () => ({ meta: [{ title: 'Pedido — Kurio' }] }),
   staticData: { nav: 'mercado', mobileNav: false },
-  notFoundComponent: OrderNotFoundPage,
   component: OrderStatusRoute,
 });
 
 function OrderStatusRoute() {
-  const { orderId } = Route.useLoaderData();
+  const { orderId, access } = Route.useLoaderData();
+  if (access === 'forbidden') return <OrderForbiddenPage />;
+  if (access === 'not-found') return <OrderNotFoundPage />;
   return <OrderStatusPage orderId={orderId} />;
 }
