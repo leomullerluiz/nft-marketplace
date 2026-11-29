@@ -7,4 +7,4 @@ export {
 } from './edition-rules';
 export { ensureNftDetail, nftKeys, nftQueries } from './nft.queries';
 export { useNftDetailFacade, type NftDetailFacade } from './use-nft-detail-facade';
-export { useNftSuggestions, useRelatedNfts } from './use-related-nfts';
+export { useNftSuggestions, useRelatedNfts, useTrendingNfts } from './use-related-nfts';

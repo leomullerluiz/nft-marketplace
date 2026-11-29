@@ -3,26 +3,7 @@
  * reproduzem o fluxo principal: início → detalhe → carrinho → pagamento
  * (protegido) → pedido.
  */
-import { Link } from '@tanstack/react-router';
-import { Button } from '@/components/ui/button';
 import { PlaceholderPage } from './shared/placeholder-page';
-
-export function CartPage() {
-  return (
-    <PlaceholderPage
-      title="Carrinho de NFTs"
-      spec="SPEC-13"
-      mobileBack={{ to: '/', title: 'Carrinho' }}
-    >
-      <Button asChild>
-        <Link to="/checkout/pagamento">Conectar e finalizar</Link>
-      </Button>
-      <Button asChild variant="link">
-        <Link to="/">Continuar explorando</Link>
-      </Button>
-    </PlaceholderPage>
-  );
-}
 
 export function CheckoutPage() {
   return (

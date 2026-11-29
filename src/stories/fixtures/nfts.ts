@@ -2,7 +2,7 @@
  * Dados de exemplo para stories de componentes (sem MSW). Stories de página
  * (`Pages/`) usam a API simulada de verdade.
  */
-import type { Facet, ImageRef, Network, NftDetail, NftSummary } from '@/contracts';
+import type { CartItem, Facet, ImageRef, Network, NftDetail, NftSummary, Quote } from '@/contracts';
 import { eth, type EthString } from '@/lib/eth';
 
 const PALETTES = [
@@ -133,4 +133,48 @@ export const storyNftDetail: NftDetail = {
       createdAt: '2026-07-18T12:00:00.000Z',
     },
   ],
+};
+
+/** Linha de carrinho para stories (arte gerada, sem depender da API). */
+export const storyCartItem = (overrides: Partial<CartItem> = {}): CartItem => ({
+  id: 'line-1',
+  nftId: storyNft.id,
+  editionId: '1-50',
+  editionLabel: '1/50',
+  quantity: 2,
+  unitPrice: storyNft.price,
+  priceAtAdd: storyNft.price,
+  available: 12,
+  maxPerOrder: 3,
+  nft: { name: storyNft.name, tokenId: storyNft.tokenId, image: storyNft.image, version: 1 },
+  issues: [],
+  ...overrides,
+});
+
+/** Cotação de exemplo (valores como a API devolve). */
+export const storyQuote: Quote = {
+  id: 'quote-1',
+  hash: 'f3a9c2d18b',
+  cartVersion: 2,
+  network: 'ethereum',
+  items: [
+    {
+      nftId: storyNft.id,
+      editionId: '1-50',
+      editionLabel: '1/50',
+      name: storyNft.name,
+      quantity: 2,
+      unitPrice: eth('1.19'),
+      lineTotal: eth('2.38'),
+      available: 12,
+    },
+  ],
+  subtotal: eth('26.83'),
+  discount: eth('0'),
+  networkFee: eth('0.016'),
+  total: eth('26.846'),
+  coupon: null,
+  issues: [],
+  issuedAt: '2026-07-29T12:00:00.000Z',
+  expiresAt: '2026-07-29T12:02:00.000Z',
 };

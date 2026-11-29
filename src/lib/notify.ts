@@ -20,6 +20,8 @@ export interface NotifyOptions {
   action?: NotifyAction;
   /** Id estável: repetir o mesmo id atualiza o toast em vez de empilhar. */
   id?: string;
+  /** Tempo na tela (ms). */
+  duration?: number;
 }
 
 function show(
@@ -30,6 +32,7 @@ function show(
   return toast[kind](message, {
     description: options?.description,
     id: options?.id,
+    duration: options?.duration,
     action: options?.action
       ? { label: options.action.label, onClick: options.action.onClick }
       : undefined,

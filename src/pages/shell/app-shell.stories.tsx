@@ -100,7 +100,8 @@ export const Mobile: Story = {
     await userEvent.click(within(bottom).getByRole('link', { name: 'Carrinho, vazio' }));
     await h1(canvas, 'Carrinho de NFTs');
     await expect(canvas.queryByRole('navigation', { name: 'Navegação inferior' })).toBeNull();
-    await userEvent.click(canvas.getByRole('link', { name: 'Voltar' }));
+    // Voltar do histórico (botão): volta para a Início.
+    await userEvent.click(canvas.getByRole('button', { name: 'Voltar' }));
     await h1(canvas, 'Seja dono do futuro da arte digital');
   },
 };

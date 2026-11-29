@@ -129,3 +129,18 @@ Valores monetários exibidos exatamente como a cotação retornou (com `formatEt
 - [ ] Carrinho persiste após refresh e é preservado ao autenticar.
 - [ ] Totais idênticos à resposta da API, sem perda de precisão.
 - [ ] Cupom válido, inválido e expirado tratados.
+
+## Notas de implementação (29/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Mutations | Toda resposta (`Cart`) vai direto para o cache com `setQueryData`; a cotação muda de key junto com `cart.version` | Sem refetch extra; cotação antiga nunca sobrescreve a nova |
+| Quantidade | Otimista na hora; `PATCH` com debounce de 400ms por linha (só o valor final); 409 volta ao valor de antes da sequência e avisa o disponível; sair da tela com alteração pendente envia na hora | Stepper clicado várias vezes = uma requisição |
+| Respostas fora de ordem (quantidade) | Só a resposta mais recente de cada linha é aplicada | Um `PATCH` lento não desfaz o seguinte |
+| Remover | Otimista + toast "Removido do carrinho · Desfazer" por 5s; desfazer readiciona a mesma edição e quantidade | `notify` ganhou `duration` |
+| Cotação | `useQuoteFacade`: key `['cart', scope, 'quote', version, network]`, `keepPreviousData` (valores anteriores com `aria-busy` e shimmer só nos números) | Totais sempre da API; o cliente não soma |
+| Valores | `formatEth` (até 6 casas) com o valor completo no `title` quando truncado | `0.016000000000000001` aparece como `0.016 ETH` com o exato disponível |
+| "26.846 ETH" do Figma | O carrinho do Figma tem um item de 24.45 ETH que não existe no catálogo simulado; o E2E confere o total exato da cotação para itens reais (2 × 1.19 + 0.016 = 2.396 ETH; com KURIO10, 2.158 ETH) | Mesma garantia: total idêntico à API, sem perda de precisão |
+| Mobile | Resumo fixo no rodapé, colapsado (total + CTA), expande detalhes e cupom em pill | O detalhe colapsado vazava: a classe `grid` vencia o atributo `hidden` (achado na captura de tela) |
+| Carrossel | `NftCarousel` compartilhado (detalhe e carrinho), sem região duplicada | A seção e o carrossel tinham o mesmo nome de marco (axe) |
+| Storybook | Helper `.storybook/helpers/cart.ts` prepara o carrinho via API simulada (`beforeEach`) | Páginas não podem importar services, nem nas stories |

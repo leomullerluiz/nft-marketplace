@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { NftCard, NftCardSkeleton } from '@/components/marketplace/catalog';
 import {
   Carousel,
@@ -11,8 +11,10 @@ import {
 import type { NftSummary } from '@/contracts';
 import { cn } from '@/lib/utils';
 
-interface RelatedNftsProps {
-  collectionName: string;
+interface NftCarouselProps {
+  title: string;
+  /** Complemento só para leitores de tela (ex.: nome da coleção). */
+  srTitleSuffix?: string;
   items: NftSummary[];
   isLoading: boolean;
   isFavorite?: (nftId: string) => boolean;
@@ -20,15 +22,17 @@ interface RelatedNftsProps {
   onFavorite?: (nft: NftSummary) => void;
 }
 
-/** "Mais desta coleção": carrossel com setas e indicadores (botões). */
-export function RelatedNfts({
-  collectionName,
+/** Carrossel de NFTs ("Mais desta coleção", "Colecionadores também viram") com setas e indicadores. */
+export function NftCarousel({
+  title,
+  srTitleSuffix,
   items,
   isLoading,
   isFavorite,
   pendingIds,
   onFavorite,
-}: RelatedNftsProps) {
+}: NftCarouselProps) {
+  const titleId = useId();
   const [api, setApi] = useState<CarouselApi>();
   const [snaps, setSnaps] = useState<number[]>([]);
   const [selected, setSelected] = useState(0);
@@ -51,13 +55,11 @@ export function RelatedNfts({
   if (!isLoading && items.length === 0) return null;
 
   return (
-    <section
-      aria-labelledby="mais-da-colecao"
-      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6"
-    >
-      <h2 id="mais-da-colecao" className="text-heading">
-        Mais desta coleção
-        <span className="sr-only">: {collectionName}</span>
+    // O carrossel (região nomeada pelo título) é o marco; o contêiner não repete o nome.
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
+      <h2 id={titleId} className="text-heading">
+        {title}
+        {srTitleSuffix && <span className="sr-only">: {srTitleSuffix}</span>}
       </h2>
       {isLoading ? (
         <div aria-hidden="true" className="grid grid-cols-2 gap-4 md:grid-cols-5">
@@ -66,7 +68,7 @@ export function RelatedNfts({
           ))}
         </div>
       ) : (
-        <Carousel setApi={setApi} opts={{ align: 'start' }} aria-label="Mais desta coleção">
+        <Carousel setApi={setApi} opts={{ align: 'start' }} aria-labelledby={titleId}>
           <CarouselContent>
             {items.map((nft, index) => (
               <CarouselItem
@@ -112,6 +114,6 @@ export function RelatedNfts({
           )}
         </Carousel>
       )}
-    </section>
+    </div>
   );
 }

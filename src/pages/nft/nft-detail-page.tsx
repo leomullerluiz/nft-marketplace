@@ -21,7 +21,7 @@ import { WIDE_QUERY } from '@/facades/catalog';
 import { useFavoritesFacade } from '@/facades/favorites';
 import { useNftDetailFacade, useRelatedNfts } from '@/facades/nft';
 import { useMediaQuery } from '@/lib/use-media-query';
-import { RelatedNfts } from './related-nfts';
+import { NftCarousel } from '../shared/nft-carousel';
 
 /** Detalhe do NFT: galeria, compra, abas e "Mais desta coleção". */
 export function NftDetailPage({ nftId }: { nftId: string }) {
@@ -68,8 +68,9 @@ export function NftDetailPage({ nftId }: { nftId: string }) {
   const extras = (
     <>
       <NftDetailsTabs nft={nft} />
-      <RelatedNfts
-        collectionName={nft.collection.name}
+      <NftCarousel
+        title="Mais desta coleção"
+        srTitleSuffix={nft.collection.name}
         items={related.items}
         isLoading={related.isLoading}
         isFavorite={favorites.isFavorite}

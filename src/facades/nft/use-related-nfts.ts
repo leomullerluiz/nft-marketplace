@@ -28,3 +28,12 @@ export function useNftSuggestions(): NftSummary[] {
   });
   return result.data?.items ?? [];
 }
+
+/** "Colecionadores também viram" (carrinho): os 5 em alta. */
+export function useTrendingNfts(): { items: NftSummary[]; isLoading: boolean } {
+  const result = useQuery({
+    ...catalogQueries.list({ tab: 'trending', page: 1, pageSize: 5 }),
+    meta: { silent: true },
+  });
+  return { items: result.data?.items ?? [], isLoading: result.isPending };
+}
