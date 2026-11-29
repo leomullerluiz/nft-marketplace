@@ -169,7 +169,7 @@ function Confirmed({
         carteira {order.wallet.label}.
       </p>
       {onViewTransaction && (
-        <Button type="button" variant="outline" onClick={onViewTransaction}>
+        <Button type="button" variant="outline" data-view-transaction onClick={onViewTransaction}>
           Ver no Etherscan
         </Button>
       )}

@@ -29,9 +29,10 @@ export function registerNftEffects(
       );
     }
     for (const label of detail.soldOut) messages.push(`A edição ${label} de ${name} esgotou.`);
-    if (messages.length === 0 && cart.inCart) {
+    // Estoque que só diminuiu (ex.: a própria compra reservou) não é aviso: só quando falta.
+    if (messages.length === 0 && cart.insufficient) {
       messages.push(`A disponibilidade de ${name} mudou. Confira o carrinho.`);
     }
-    changes.push(`nft:${event.resource.id}`, messages);
+    if (messages.length > 0) changes.push(`nft:${event.resource.id}`, messages);
   });
 }

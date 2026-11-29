@@ -52,7 +52,10 @@ export function MobileTopBar({
           <ArrowLeft />
         </Button>
       )}
-      <p className="truncate text-center text-body-lg font-bold" aria-hidden="true">
+      <p
+        className="line-clamp-2 text-balance text-center text-body-lg font-bold"
+        aria-hidden="true"
+      >
         {title}
       </p>
       <div className="flex justify-end">{action}</div>

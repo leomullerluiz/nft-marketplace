@@ -10,7 +10,7 @@ import { AuthPage, CartPage, CheckoutPage, HomePage, NftDetailPage, OrderPage } 
 /** Valor como aparece na tela (a versão falada, com vírgula, é só para leitores de tela). */
 const visible = (amount: Locator) => amount.locator('[aria-hidden="true"]');
 
-test('compra completa até o recibo confirmado @desktop', async ({ page, mocks }) => {
+test('compra completa até o recibo confirmado', async ({ page, mocks, isMobile }) => {
   await page.clock.install();
   const home = new HomePage(page);
   await home.goto();
@@ -19,7 +19,10 @@ test('compra completa até o recibo confirmado @desktop', async ({ page, mocks }
   const detail = new NftDetailPage(page);
   await detail.selectEdition('1/50');
   await detail.addToCartButton().filter({ visible: true }).click();
-  await expect(detail.cartLink()).toHaveAccessibleName(/^Carrinho, 1 item/);
+  // O item chegou ao carrinho de visitante (no mobile, o detalhe não mostra o link do carrinho).
+  await expect
+    .poll(async () => (await mocks.state()).carts.some((entry) => entry.lines.length === 1))
+    .toBe(true);
 
   const cart = new CartPage(page);
   await cart.goto();
@@ -50,7 +53,10 @@ test('compra completa até o recibo confirmado @desktop', async ({ page, mocks }
 
   await page.clock.fastForward('00:04');
   const receipt = await order.expectConfirmed();
-  await expect(page.getByRole('dialog', { name: /^Pedido KUR-\d+ confirmado$/ })).toBeVisible();
+  // Desktop: recibo em diálogo sobre a página; mobile: o recibo é a página.
+  if (!isMobile) {
+    await expect(page.getByRole('dialog', { name: /^Pedido KUR-\d+ confirmado$/ })).toBeVisible();
+  }
   await expect(receipt.getByRole('table')).toContainText('Emerald Ape #042 (x 1)');
   await expect(receipt.getByRole('table')).toContainText('1/50');
   await expect(

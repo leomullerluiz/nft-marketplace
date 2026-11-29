@@ -24,8 +24,10 @@
     "test:stories": "vitest run --project storybook",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:visual": "playwright test --grep @visual",
-    "test:visual:update": "playwright test --grep @visual --update-snapshots",
+    "test:visual": "VISUAL=1 playwright test --grep @visual --project chromium-desktop --project chromium-mobile",
+    "test:visual:update": "VISUAL=1 playwright test --grep @visual --project chromium-desktop --project chromium-mobile --update-snapshots",
+    "test:visual:docker": "scripts/visual-docker.sh",
+    "test:visual:update:docker": "scripts/visual-docker.sh --update",
     "msw:init": "msw init public --save"
   },
   "dependencies": {

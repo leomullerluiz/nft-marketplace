@@ -6,6 +6,8 @@ import { rootKeys, type CartScope } from '../shared/keys';
 export interface CartChange {
   inCart: boolean;
   name: string | null;
+  /** A edição no carrinho ficou sem estoque para a quantidade escolhida. */
+  insufficient: boolean;
 }
 
 /**
@@ -17,7 +19,7 @@ export function applyNftUpdatedToCart(
   queryClient: QueryClient,
   event: NftUpdatedEvent,
 ): CartChange {
-  const change: CartChange = { inCart: false, name: null };
+  const change: CartChange = { inCart: false, name: null, insufficient: false };
   for (const query of queryClient.getQueryCache().findAll({ queryKey: rootKeys.cart })) {
     // Só o carrinho em si: ['cart', scope].
     if (query.queryKey.length !== 2) continue;
@@ -27,6 +29,8 @@ export function applyNftUpdatedToCart(
     const scope = query.queryKey[1] as CartScope;
     change.inCart = true;
     change.name = item.nft.name;
+    const edition = event.data.editions.find((entry) => entry.id === item.editionId);
+    if (edition && edition.available < item.quantity) change.insufficient = true;
     markQuoteStale(queryClient, scope);
     void queryClient.invalidateQueries({ queryKey: rootKeys.cartOf(scope) });
   }

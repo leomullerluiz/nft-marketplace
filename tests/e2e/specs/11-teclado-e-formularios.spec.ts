@@ -97,7 +97,7 @@ test.describe('teclado', () => {
     const receiptDialog = page.getByRole('dialog', { name: /confirmado$/ });
     await expectTrapped(page, receiptDialog);
 
-    // "Ver no Etherscan" → diálogo da transação simulada → Esc volta ao botão.
+    // "Ver no Etherscan" → transação simulada (no próprio diálogo do recibo) → Esc volta ao botão.
     const etherscan = receipt.getByRole('button', { name: 'Ver no Etherscan' });
     await tabTo(page, etherscan);
     await page.keyboard.press('Enter');

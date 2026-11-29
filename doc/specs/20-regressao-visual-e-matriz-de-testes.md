@@ -78,3 +78,26 @@ Configurar thresholds por pasta em `vitest.config.ts` (`coverage.thresholds['src
 - [ ] 12 cenários implementados e passando nos dois projetos.
 - [ ] Baselines versionadas de Início, Detalhe, Carrinho e Pagamento (desktop e mobile).
 - [ ] `npm run test:coverage` passa com os thresholds por pasta.
+
+## Notas de implementação (29/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Specs visuais | `tests/e2e/visual/core.visual.spec.ts` (Início, Detalhe, Carrinho, Pagamento) e `extras.visual.spec.ts` (Login, Recibo confirmado, Perfil, Carteiras, 404); estabilidade em `stable.ts` (relógio fixo, `document.fonts.ready`, imagens forçadas a carregar e decodificadas, sem `aria-busy` na tela, animações e cursor desligados) | 18 baselines (desktop e mobile) |
+| Baselines no container | `scripts/visual-docker.sh` lê a versão do `@playwright/test` no lockfile e roda em `mcr.microsoft.com/playwright:v<versão>-noble`, com `node_modules` do Linux num volume próprio (`kurio-visual-node-modules`); `npm run test:visual:docker` / `test:visual:update:docker` | Renderização igual em qualquer máquina e no CI |
+| `@visual` fora do E2E comum | Só roda com `VISUAL=1` (scripts `test:visual*`); o `npm run test:e2e` o exclui | Baselines Linux falhariam no macOS |
+| CI | Job `visual` no mesmo container (diff publicado como artefato em falha); o job `checks` já publicava `playwright-report/` e `coverage/` | Entregável |
+| Estabilidade conferida | 54 comparações locais (3 repetições) e 36 no container (2 rodadas), sem diferença | Critério da spec |
+| Matriz | 06 (compra completa) e 09 (preço e esgotado na revisão) passam a rodar também no mobile; 12 ganhou detalhe (`slow` → skeleton do painel) e resumo do carrinho (`slow` → skeleton do `OrderSummary`) | Fluxos 1, 2, 5, 6 e 9 nos dois projetos |
+| Cobertura | Metas novas: `src/realtime/**` ≥ 90 e `src/components/marketplace/**` ≥ 70 (linhas e branches); testes de `connection-state` e dos caminhos de `socket-client` (sem rede, recusa, `start` repetido, parar durante o carregamento, versão do REST) | `realtime` estava em 79% de branches; agora 95% |
+| `tests/README.md` | Como rodar cada suíte, depurar com trace, atualizar baselines e a matriz | Entregável |
+
+### Defeitos encontrados pela regressão visual e pela matriz
+
+| Defeito | Correção |
+| --- | --- |
+| Botões com conteúdo de altura variável (ex.: "Dados do colecionador") vazavam no mobile: a altura fixa de 44 px da SPEC-19 vencia o `h-auto` | Mobile usa altura **mínima** (`max-md:min-h-11`) |
+| Título "Pagamento com carteira" cortado no Linux (fonte um pouco mais larga) | Título da barra mobile quebra em até 2 linhas |
+| Nome da carteira cortado ("Princip…") pelo "Selecionada" | Nome e estado quebram linha em vez de truncar |
+| Aviso "A disponibilidade de … mudou" logo depois da compra (a própria reserva de estoque gera `nft.updated` enquanto o item ainda está no carrinho) | Aviso de disponibilidade só quando o estoque fica **abaixo** da quantidade no carrinho |
+| Esc às vezes não fechava "Transação simulada" aberta sobre o recibo (1 em ~12 sob carga; diálogos Radix empilhados) | No desktop, "Ver no Etherscan" troca o conteúdo do diálogo do recibo pela transação ("Voltar ao recibo"; Esc volta ao recibo, foco no título e depois no botão). No mobile, o recibo é página e a transação abre em diálogo único |

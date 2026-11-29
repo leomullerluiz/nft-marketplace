@@ -36,3 +36,28 @@ jobs:
             playwright-report/
             coverage/
           retention-days: 14
+
+  # Regressão visual (SPEC-20): mesmo container das baselines (versão do
+  # @playwright/test no lockfile; ao atualizar o Playwright, atualize aqui e
+  # regenere as baselines com `npm run test:visual:update:docker`).
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx playwright test --grep @visual --project chromium-desktop --project chromium-mobile
+        env:
+          VISUAL: '1'
+          HOME: /root
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: visual-diff
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

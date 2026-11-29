@@ -1,9 +1,10 @@
 /**
- * §9.12 (parte do catálogo): carregamento lento com skeletons e erro com
- * "Tentar novamente".
+ * §9.12: carregamento lento com skeletons (catálogo, detalhe e resumo do
+ * carrinho) e erro com "Tentar novamente".
  */
+import { addGuestCartItem } from '../fixtures/cart';
 import { expect, test } from '../fixtures/test';
-import { HomePage } from '../pages';
+import { CartPage, HomePage } from '../pages';
 
 test.describe('skeletons e erro do catálogo', () => {
   test.describe('rede lenta', () => {
@@ -21,6 +22,44 @@ test.describe('skeletons e erro do catálogo', () => {
       await page.clock.fastForward('00:05');
       await home.expectResults();
       await expect(loading).toHaveCount(0);
+    });
+  });
+
+  test.describe('rede lenta: detalhe e carrinho', () => {
+    test.use({ scenario: 'slow' });
+
+    test('detalhe: skeleton do painel até o NFT chegar', async ({ page }) => {
+      await page.clock.install();
+      await page.goto('/nft/emerald-ape-042');
+      const loading = page.locator('[aria-busy="true"]').filter({ hasText: 'Carregando NFT…' });
+      await expect(loading).toBeVisible();
+      await page.clock.fastForward('00:05');
+      await expect(page.locator('#conteudo').getByRole('heading', { level: 1 })).toHaveText(
+        'Emerald Ape #042',
+      );
+      await expect(loading).toHaveCount(0);
+    });
+
+    test('carrinho: skeleton das linhas e depois do resumo até a cotação chegar', async ({
+      page,
+    }) => {
+      await page.goto('/');
+      await addGuestCartItem(page);
+      await page.clock.install();
+      const cart = new CartPage(page);
+      await cart.goto();
+      await expect(page.getByText('Carregando carrinho…')).toBeAttached();
+      await page.clock.fastForward('00:05');
+      await cart.expectLines(1);
+      await cart.openSummary();
+      const summarySkeleton = cart
+        .summary()
+        .locator('[aria-busy="true"]')
+        .filter({ hasText: 'Calculando valores…' });
+      await expect(summarySkeleton).toBeAttached();
+      await page.clock.fastForward('00:05');
+      await cart.expectTotal('2.396 ETH');
+      await expect(summarySkeleton).toHaveCount(0);
     });
   });
 

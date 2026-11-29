@@ -58,7 +58,24 @@ describe('registerNftEffects', () => {
     ]);
   });
 
-  it('no carrinho sem mudança de preço: aviso de disponibilidade', () => {
+  it('no carrinho, estoque abaixo da quantidade: aviso de disponibilidade', () => {
+    const { queryClient, push, emit } = setup();
+    queryClient.setQueryData(rootKeys.cartOf('user:u-ana'), sampleCart()); // 2 unidades
+    emit(
+      sampleNftUpdatedEvent({
+        data: {
+          price: eth('1.19'),
+          previousPrice: eth('1.19'),
+          editions: [{ id: '1-50', available: 1 }],
+        },
+      }),
+    );
+    expect(push).toHaveBeenCalledWith('nft:emerald-ape-042', [
+      'A disponibilidade de Emerald Ape #042 mudou. Confira o carrinho.',
+    ]);
+  });
+
+  it('no carrinho, estoque só diminuiu (ainda suficiente, ex.: a própria compra): sem aviso', () => {
     const { queryClient, push, emit } = setup();
     queryClient.setQueryData(rootKeys.cartOf('user:u-ana'), sampleCart());
     emit(
@@ -66,13 +83,11 @@ describe('registerNftEffects', () => {
         data: {
           price: eth('1.19'),
           previousPrice: eth('1.19'),
-          editions: [{ id: '1-50', available: 4 }],
+          editions: [{ id: '1-50', available: 9 }],
         },
       }),
     );
-    expect(push).toHaveBeenCalledWith('nft:emerald-ape-042', [
-      'A disponibilidade de Emerald Ape #042 mudou. Confira o carrinho.',
-    ]);
+    expect(push).not.toHaveBeenCalled();
   });
 
   it('ninguém vendo o NFT: atualiza o cache sem avisar', () => {

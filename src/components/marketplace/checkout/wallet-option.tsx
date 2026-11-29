@@ -37,8 +37,8 @@ export function WalletOption({ wallet, selected, menu, status, className }: Wall
       <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
         <ProviderMark provider={wallet.provider} />
         <span className="grid min-w-0 flex-1 gap-0.5">
-          <span className="flex min-w-0 items-baseline justify-between gap-2">
-            <span className="truncate font-bold">{wallet.label}</span>
+          <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2">
+            <span className="min-w-0 break-words font-bold">{wallet.label}</span>
             {(selected || status) && (
               <span className="shrink-0 text-caption font-bold text-accent-foreground">
                 {status ?? 'Selecionada'}

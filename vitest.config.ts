@@ -108,12 +108,14 @@ export default mergeConfig(
           // Devtools só existem em `vite dev`.
           'src/app/devtools.tsx',
         ],
-        // Metas por pasta (SPEC-00 §5); novas pastas entram conforme nascem.
+        // Metas por pasta (SPEC-00 §5, matriz da SPEC-20). `npm run test:coverage` falha abaixo delas.
         thresholds: {
           lines: 75,
           branches: 75,
           'src/lib/**': { lines: 90, branches: 90 },
           'src/contracts/**': { lines: 90, branches: 90 },
+          'src/realtime/**': { lines: 90, branches: 90 },
+          'src/components/marketplace/**': { lines: 70, branches: 70 },
           'src/services/**': { lines: 80, branches: 80 },
           'src/facades/**': { lines: 80, branches: 80 },
           'src/mocks/db/**': { lines: 85, branches: 85 },

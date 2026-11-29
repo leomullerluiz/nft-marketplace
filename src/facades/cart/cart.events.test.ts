@@ -19,7 +19,7 @@ describe('applyNftUpdatedToCart', () => {
   it('NFT no carrinho: invalida carrinho e cotação e marca a cotação como desatualizada', () => {
     const { queryClient, invalidate } = setup();
     const change = applyNftUpdatedToCart(queryClient, sampleNftUpdatedEvent());
-    expect(change).toEqual({ inCart: true, name: 'Emerald Ape #042' });
+    expect(change).toEqual({ inCart: true, name: 'Emerald Ape #042', insufficient: false });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['cart', scope] });
     expect(queryClient.getQueryData<number>(quoteStaleKey(scope))).toBeGreaterThan(0);
     // A invalidação pela raiz do escopo alcança a cotação.
@@ -34,7 +34,7 @@ describe('applyNftUpdatedToCart', () => {
       queryClient,
       sampleNftUpdatedEvent({ resource: { type: 'nft', id: 'outro' } }),
     );
-    expect(change).toEqual({ inCart: false, name: null });
+    expect(change).toEqual({ inCart: false, name: null, insufficient: false });
     expect(invalidate).not.toHaveBeenCalled();
     expect(queryClient.getQueryData(quoteStaleKey(scope))).toBeUndefined();
   });

@@ -8,7 +8,7 @@ import { expect, test } from '../fixtures/test';
 const NFT = CHECKOUT_NFT;
 
 test.describe('pagamento', () => {
-  test('preço muda na revisão: bloqueia, atualiza com antes/depois e só confirma após aceitar @desktop', async ({
+  test('preço muda na revisão: bloqueia, atualiza com antes/depois e só confirma após aceitar', async ({
     page,
     mocks,
   }) => {
@@ -44,7 +44,7 @@ test.describe('pagamento', () => {
   test.describe('edição esgota na revisão', () => {
     test.use({ scenario: 'sold-out-checkout' });
 
-    test('bloqueio com "Voltar ao carrinho" @desktop', async ({ page }) => {
+    test('bloqueio com "Voltar ao carrinho"', async ({ page }) => {
       const checkout = await anaAtCheckout(page);
       await checkout.connect();
       await checkout.reviewButton().click();
