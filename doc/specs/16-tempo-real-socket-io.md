@@ -119,3 +119,18 @@ Atualizações por evento não disparam toast repetido para o mesmo recurso em m
 - [ ] Duplicatas e eventos antigos não regridem estado nem reaplicam efeitos.
 - [ ] Reconexão reconcilia com REST.
 - [ ] Listeners e conexões liberados no logout/troca de usuário (testado).
+
+## Notas de implementação (29/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Carregamento do cliente | `socket.io-client` é importado sob demanda (`import()`) na primeira conexão | Importado no topo, ele guardava o `WebSocket` nativo antes de o MSW interceptar e o navegador tentava resolver `realtime.kurio.mock` de verdade (`ERR_NAME_NOT_RESOLVED`, achado no E2E) |
+| Reconexão | `reconnectionDelay` 500 ms, máximo 5 s, `randomizationFactor: 0`, `forceNew: true` | Tempo previsível nos testes; cada sessão tem a própria conexão |
+| Ordem do descarte | epoch → contrato (zod) → público → duplicata → versão antiga (o id também entra no dedupe) → assinantes | Evento da sessão anterior nem chega a ser validado; evento antigo repetido não é reavaliado |
+| Contagem de listeners | O cliente conta os listeners que registrou (`listenerCount()`) | O `Socket` do `socket.io-client` não expõe `eventNames()` |
+| Versão do REST | `observeRestVersions` assina o cache do React Query (sucesso de detalhe, lista e destaque) em vez de cada facade chamar `observe` | Um ponto só, sem espalhar o guard pelas facades |
+| Cotação desatualizada | Marca `['cart', scope, 'quote-stale']` com o horário do evento; `isStale` = dados provisórios **ou** marca mais nova que a cotação em tela | Some sozinho quando chega a cotação recalculada; a SPEC-17 usa o mesmo `isStale` |
+| Avisos | `createChangeFeed`: mesmo NFT em menos de 3 s atualiza o aviso sem novo anúncio; até 3 visíveis; avisa só quando o NFT está no carrinho ou no detalhe aberto | Sem rajada de avisos; o catálogo atualiza em silêncio |
+| Liga/desliga | `VITE_ENABLE_REALTIME` (padrão `true`); os testes unitários usam `false`, e os de tempo real criam o cliente direto | Testes de tela não abrem socket à toa |
+| Story `Pages/Cart` com evento | Não feita | Exigiria o `RealtimeProvider` no decorator de rotas do Storybook; o mesmo fluxo (§7) está coberto no E2E `10-eventos` |
+| E2E item 5 (pedido de ana não afeta bruno) | Fica para a SPEC-18 | Depende dos pedidos; o filtro por usuário já está testado em `event-router.test.ts` |

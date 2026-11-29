@@ -6,6 +6,7 @@ import { useCartDetail } from '../cart/use-add-to-cart';
 import { useCartScope } from '../cart/use-cart-scope';
 import { toFacadeState, type Facade } from '../shared/view-state';
 import { quoteKeys } from './quote.queries';
+import { quoteStaleKey } from './quote-stale';
 
 export interface QuoteFacade extends Facade<Quote> {
   network: Network;
@@ -38,10 +39,17 @@ export function useQuoteFacade(options: QuoteFacadeOptions = {}): QuoteFacade {
     placeholderData: keepPreviousData,
     staleTime: 60_000,
   });
+  // Marca de evento (SPEC-16): vale até chegar uma cotação mais nova que ela.
+  const { data: staleAt = 0 } = useQuery({
+    queryKey: quoteStaleKey(scope),
+    queryFn: ({ queryKey, client }) => client.getQueryData<number>(queryKey) ?? 0,
+    initialData: 0,
+    staleTime: Infinity,
+  });
   return {
     ...toFacadeState(result),
     network,
     setNetwork,
-    isStale: result.isPlaceholderData,
+    isStale: result.isPlaceholderData || staleAt > result.dataUpdatedAt,
   };
 }

@@ -6,7 +6,9 @@ import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { useCartCount } from '@/facades/cart';
+import { OfflineBanner, RealtimeChangeBanner } from '@/components/marketplace/feedback';
 import { useApplyPendingFavorite } from '@/facades/favorites';
+import { useRealtimeChanges, useRealtimeStatus } from '@/facades/realtime';
 import { useNewsletterFacade } from '@/facades/newsletter';
 import { useSessionFacade } from '@/facades/session';
 import { withoutAuthParams } from '@/lib/auth-href';
@@ -70,6 +72,8 @@ export function AppShell() {
   const authDialog = useAuthDialog();
   const sessionFacade = useSessionFacade();
   const navigate = useNavigate();
+  const realtimeStatus = useRealtimeStatus();
+  const realtimeChanges = useRealtimeChanges();
   const cartCount = useCartCount(session.user?.id ?? null);
   const newsletter = useNewsletterFacade();
 
@@ -95,6 +99,10 @@ export function AppShell() {
           void navigate({ to: '/', search: { busca: term || undefined }, hash: 'catalogo' })
         }
       />
+      {(realtimeStatus === 'reconnecting' || realtimeStatus === 'offline') && (
+        <OfflineBanner status={realtimeStatus} />
+      )}
+      <RealtimeChangeBanner changes={realtimeChanges.changes} onDismiss={realtimeChanges.dismiss} />
       <main id="conteudo" className={cn('flex-1', flags.mobileNav && 'pb-24 md:pb-0')}>
         <Outlet />
       </main>

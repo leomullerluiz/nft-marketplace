@@ -12,6 +12,8 @@ export const EnvSchema = z.object({
   VITE_MOCK_SEED: z.coerce.number().int().default(42),
   VITE_MOCK_LATENCY: z.enum(['variable', 'fixed', 'none']).default('variable'),
   VITE_ENABLE_MOCK_PANEL: booleanFlag.default(false),
+  /** Conexão Socket.IO (desligada nos testes unitários de página: sem servidor de socket). */
+  VITE_ENABLE_REALTIME: booleanFlag.default(true),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

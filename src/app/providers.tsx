@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { LiveRegion } from '@/components/ui/live-region';
 import { Toaster } from '@/components/ui/sonner';
 import { QueryDevtools } from './devtools';
+import { env } from '@/lib/env';
 import { createQueryClient } from './query-client';
+import { RealtimeProvider } from './realtime-provider';
 import { createAppRouter } from './router';
 import { SessionProvider } from './session-provider';
 import { createSessionRuntime } from './session-runtime';
@@ -25,7 +27,13 @@ export function AppProviders({ queryClient: injectedClient, history }: AppProvid
   return (
     <QueryClientProvider client={app.queryClient}>
       <SessionProvider runtime={app.session}>
-        <RouterProvider router={app.router} />
+        {env.VITE_ENABLE_REALTIME ? (
+          <RealtimeProvider>
+            <RouterProvider router={app.router} />
+          </RealtimeProvider>
+        ) : (
+          <RouterProvider router={app.router} />
+        )}
       </SessionProvider>
       <Toaster />
       <LiveRegion />

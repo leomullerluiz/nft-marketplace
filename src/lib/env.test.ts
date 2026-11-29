@@ -12,6 +12,7 @@ describe('parseEnv', () => {
       VITE_MOCK_SEED: 42,
       VITE_MOCK_LATENCY: 'variable',
       VITE_ENABLE_MOCK_PANEL: false,
+      VITE_ENABLE_REALTIME: true,
     });
   });
 

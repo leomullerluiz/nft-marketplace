@@ -5,6 +5,8 @@ import { api } from '@/services/api';
 import { server } from '@/test/msw-server';
 import { renderHookWithProviders } from '@/test/render';
 import { useCartFacade } from '../cart/use-cart-facade';
+import type { CartScope } from '../shared/keys';
+import { markQuoteStale } from './quote-stale';
 import { useQuoteFacade } from './use-quote-facade';
 
 function useBoth() {
@@ -19,6 +21,19 @@ async function setup() {
 }
 
 describe('useQuoteFacade', () => {
+  it('evento marca a cotação como desatualizada até chegar uma nova', async () => {
+    const { result, queryClient } = await setup();
+    expect(result.current.quote.isStale).toBe(false);
+    const scope = queryClient
+      .getQueryCache()
+      .findAll({ queryKey: ['cart'] })
+      .find((query) => query.queryKey.length === 2)!.queryKey[1] as CartScope;
+    act(() => markQuoteStale(queryClient, scope, Date.now() + 1));
+    await waitFor(() => expect(result.current.quote.isStale).toBe(true));
+    await act(() => queryClient.invalidateQueries({ queryKey: ['cart', scope] }));
+    await waitFor(() => expect(result.current.quote.isStale).toBe(false));
+  });
+
   it('cota o carrinho atual na rede padrão', async () => {
     const { result } = await setup();
     expect(result.current.quote.data).toMatchObject({
