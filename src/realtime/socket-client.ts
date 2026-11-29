@@ -6,6 +6,7 @@
 import type { ManagerOptions, Socket, SocketOptions } from 'socket.io-client';
 import { REALTIME_EVENT_TYPES, type RealtimeEventType } from '@/contracts';
 import { env } from '@/lib/env';
+import { afterStartup } from '@/lib/startup-gate';
 import { createConnectionState, type ConnectionStatus } from './connection-state';
 import { createDedupe } from './dedupe';
 import { createEventRouter, type DropReason, type RealtimeHandler } from './event-router';
@@ -95,6 +96,8 @@ export function createRealtimeClient(options: RealtimeClientOptions = {}): Realt
     epoch += 1;
     const mine = epoch;
     router.setEpoch(mine);
+    // Com mocks, o WebSocket só é interceptado depois que o MSW inicia.
+    await afterStartup();
     const io = await loadIo();
     // Sessão trocou (ou parou) enquanto carregava: esta instância não vale mais.
     if (mine !== epoch) return;

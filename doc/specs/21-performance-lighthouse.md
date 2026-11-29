@@ -83,3 +83,23 @@ Não se aplica. Opcional: teste de orçamento de bundle (script que falha se o c
 - [ ] `npm run lighthouse` gera relatórios HTML/JSON dos 2 perfis × 2 páginas × 3 medições.
 - [ ] `summary.md` com medianas, LCP/CLS/TBT, versões e ambiente.
 - [ ] Metas atingidas ou desvios justificados com causa identificada.
+
+## Notas de implementação (29/11/2026)
+
+Resultado (medianas de 3 medições, build de demonstração): todas as categorias nas metas nos 2 perfis × 2 páginas; Performance mobile 96 (Início) e 92 (Detalhe), desktop 100 e 100; Accessibility, Best Practices e SEO 100 em tudo. Detalhes, ambiente e análise em `reports/lighthouse/summary.md`.
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Configuração | `lighthouse/shared.cjs` + `lighthouserc.{mobile,desktop}.cjs`; o servidor é só `vite preview` (o build fica no `npm run lighthouse`) | O build com `tsc -b` não roda duas vezes |
+| Script | `scripts/lighthouse.mjs`: `lhci collect` → `upload` (filesystem) → `assert` em separado (meta não atingida não impede salvar), cópia para `reports/lighthouse/<data>/<perfil>/`, medianas e `summary.md` (cópia em `reports/lighthouse/summary.md`) | Critério de aceite |
+| Análise | Texto em `lighthouse/analysis.md` (versionado), anexado ao resumo pelo script | As causas são medidas manualmente no trace; o script só agrega números |
+| SEO 66 → 100 | `robots.txt` liberando catálogo e detalhe; bloqueia conta, pagamento e pedidos | Única falha era `is-crawlable` |
+| CLS 0,157 → 0 (detalhe desktop) | `<main>` com `min-h-[100dvh]` | O rodapé visível "pulava" quando o skeleton dava lugar ao conteúdo. A 404 ficou com mais espaço abaixo do conteúdo (baselines visuais atualizadas no container) |
+| LCP do detalhe | `pendingMinMs: 0` | O skeleton ficava no mínimo 500 ms (padrão do router) mesmo com os dados prontos |
+| MSW sem bloquear o render | `lib/startup-gate.ts`: requisições (interceptor do Axios) e socket aguardam a porta; o app renderiza enquanto o Service Worker registra. Painel de mocks monta depois | Spec: "registrar o worker em paralelo" |
+| `modulepreload` do MSW | Plugin `preloadMocks` (só quando `VITE_ENABLE_MOCKS` não é `false`) | O chunk baixava só depois do bundle principal executar |
+| `tldts` → `tldts-lite` | Alias no Vite para `src/mocks/vendor/tldts-lite.ts` | Lista de sufixos públicos (~110 KB gzip) só usada pelo `tough-cookie` do MSW para cookies, que a Kurio não usa: chunk do MSW 160 → 47 KB gzip |
+| Bundle principal 251 → 202 KB gzip | `"sideEffects"` no `package.json`, imports específicos nos arquivos de rota (guards e loaders não são divididos pelo `autoCodeSplitting`) e diálogo de login com `React.lazy` | Barris arrastavam módulos inteiros; `react-hook-form` saiu do carregamento inicial |
+| Ferramentas | `npm run analyze` (`rollup-plugin-visualizer`, gzip e brotli, em `reports/bundle/`) e `npm run budget` (orçamento: principal ≤ 215 KB, MSW ≤ 55 KB gzip), este no CI | Spec (opcional) |
+| Desvio | LCP do detalhe no mobile em 3,38 s (> 2,5 s), com Performance 92 | LCP depende dos dados: Service Worker do MSW + latência simulada da demo (150–400 ms) na cadeia; ausente com backend real. LCP observado sem throttling: ~440 ms |
+| Teste ajustado | E2E de sessão no mobile espera o fim da animação antes de medir a largura do diálogo | Com o diálogo sob demanda, a medição caía no meio do `zoom-in` |

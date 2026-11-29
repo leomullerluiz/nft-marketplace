@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { hasCheckoutItems } from '@/facades/checkout';
-import { attemptOrderId } from '@/facades/orders';
+// Módulos específicos (não o índice): guard e loader ficam no bundle inicial.
+import { hasCheckoutItems } from '@/facades/checkout/checkout-guard';
+import { attemptOrderId } from '@/facades/orders/attempt-store';
 import { notify } from '@/lib/notify';
 import { CheckoutPage } from '@/pages/checkout/checkout-page';
 

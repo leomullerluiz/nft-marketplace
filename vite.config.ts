@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
+import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
@@ -39,6 +40,40 @@ function preloadFonts(weights: number[]): Plugin {
   };
 }
 
+/**
+ * Builds com mocks (demo, testes): `<link rel="modulepreload">` do chunk do
+ * MSW, que baixa junto com o bundle principal em vez de só depois dele
+ * executar (o `import()` do main.tsx). Sem mocks, nada é injetado (SPEC-21).
+ */
+function preloadMocks(): Plugin {
+  let base = '/';
+  let enabled = true;
+  return {
+    name: 'kurio:preload-mocks',
+    apply: 'build',
+    configResolved(config) {
+      base = config.base;
+      enabled = config.env.VITE_ENABLE_MOCKS !== 'false';
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        if (!enabled) return [];
+        return Object.values(ctx.bundle ?? {})
+          .filter(
+            (chunk) =>
+              chunk.type === 'chunk' && chunk.facadeModuleId?.endsWith('/src/mocks/browser.ts'),
+          )
+          .map((chunk) => ({
+            tag: 'link',
+            attrs: { rel: 'modulepreload', href: `${base}${chunk.fileName}`, crossorigin: '' },
+            injectTo: 'head' as const,
+          }));
+      },
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   server: {
@@ -50,10 +85,27 @@ export default defineConfig({
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
     preloadFonts([400, 700]),
+    preloadMocks(),
+    // `npm run analyze`: mapa do bundle (tamanhos gzip) em reports/bundle/ (SPEC-21).
+    ...(process.env.ANALYZE
+      ? [
+          visualizer({
+            filename:
+              process.env.ANALYZE === 'json'
+                ? 'reports/bundle/stats.json'
+                : 'reports/bundle/stats.html',
+            template: process.env.ANALYZE === 'json' ? 'raw-data' : 'treemap',
+            gzipSize: true,
+            brotliSize: true,
+          }),
+        ]
+      : []),
   ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // Só o tough-cookie (dentro do MSW) usa; ver src/mocks/vendor/tldts-lite.ts.
+      tldts: fileURLToPath(new URL('./src/mocks/vendor/tldts-lite.ts', import.meta.url)),
     },
   },
   build: {

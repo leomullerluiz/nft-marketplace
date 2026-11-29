@@ -24,6 +24,9 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run test:coverage
+      # Orçamento de bundle do carregamento inicial (SPEC-21).
+      - run: npx vite build --mode demo
+      - run: npm run budget
       - run: npx playwright install --with-deps chromium
       - run: npm run test:stories
       # Regressão visual (@visual) roda no container oficial do Playwright (SPEC-20).

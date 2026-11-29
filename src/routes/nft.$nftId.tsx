@@ -1,8 +1,8 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { nftSearchSchema } from '@/app/search-params';
-import { ensureNftDetail } from '@/facades/nft';
+import { ensureNftDetail } from '@/facades/nft/nft.queries';
 import { NftNotFoundPage } from '@/pages/not-found/not-found-page';
-import { NftDetailSkeleton } from '@/components/marketplace/product';
+import { NftDetailSkeleton } from '@/components/marketplace/product/nft-detail-skeleton';
 import { NftDetailPage } from '@/pages/nft/nft-detail-page';
 
 export const Route = createFileRoute('/nft/$nftId')({
@@ -25,6 +25,9 @@ export const Route = createFileRoute('/nft/$nftId')({
   // Carregamento demorado: skeleton com as proporções da tela.
   pendingComponent: NftDetailSkeleton,
   pendingMs: 300,
+  // Sem tempo mínimo de skeleton: o padrão (500 ms) segurava o conteúdo já
+  // carregado e atrasava o LCP (SPEC-21).
+  pendingMinMs: 0,
   component: NftDetailRoute,
 });
 

@@ -1,2 +1,9 @@
+# Catálogo e detalhes são públicos; área da conta, pagamento e pedidos não
+# (as rotas privadas também têm <meta name="robots" content="noindex">).
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /perfil
+Disallow: /carteiras
+Disallow: /favoritos
+Disallow: /checkout/
+Disallow: /pedidos/

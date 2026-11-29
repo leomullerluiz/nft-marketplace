@@ -1,0 +1,74 @@
+[
+  {
+    "url": "http://localhost:4173/",
+    "isRepresentativeRun": false,
+    "htmlPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost--2026_11_29_16_55_37.report.html",
+    "jsonPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost--2026_11_29_16_55_37.report.json",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    }
+  },
+  {
+    "url": "http://localhost:4173/",
+    "isRepresentativeRun": false,
+    "htmlPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost--2026_11_29_16_55_58.report.html",
+    "jsonPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost--2026_11_29_16_55_58.report.json",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    }
+  },
+  {
+    "url": "http://localhost:4173/nft/emerald-ape-042",
+    "isRepresentativeRun": false,
+    "htmlPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost-nft_emerald_ape_042-2026_11_29_16_56_09.report.html",
+    "jsonPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost-nft_emerald_ape_042-2026_11_29_16_56_09.report.json",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    }
+  },
+  {
+    "url": "http://localhost:4173/nft/emerald-ape-042",
+    "isRepresentativeRun": false,
+    "htmlPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost-nft_emerald_ape_042-2026_11_29_16_56_19.report.html",
+    "jsonPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost-nft_emerald_ape_042-2026_11_29_16_56_19.report.json",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    }
+  },
+  {
+    "url": "http://localhost:4173/",
+    "isRepresentativeRun": true,
+    "htmlPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost--2026_11_29_16_55_47.report.html",
+    "jsonPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost--2026_11_29_16_55_47.report.json",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    }
+  },
+  {
+    "url": "http://localhost:4173/nft/emerald-ape-042",
+    "isRepresentativeRun": true,
+    "htmlPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost-nft_emerald_ape_042-2026_11_29_16_56_30.report.html",
+    "jsonPath": "/Users/leomullerluiz/Documents/Workspace/nft-marketplace/reports/lighthouse/latest/desktop/localhost-nft_emerald_ape_042-2026_11_29_16_56_30.report.json",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    }
+  }
+]

@@ -34,3 +34,7 @@ storybook-static
 # Ambiente local
 .env.local
 .env.*.local
+
+# Lighthouse: cópia temporária do LHCI (os relatórios datados são versionados) e mapa do bundle
+reports/lighthouse/latest/
+reports/bundle/

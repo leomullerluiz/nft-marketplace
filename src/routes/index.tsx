@@ -1,11 +1,8 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
 import { CATALOG_SEARCH_DEFAULTS, catalogSearchSchema } from '@/app/search-params';
-import {
-  catalogPageSize,
-  catalogQueries,
-  featuredQueries,
-  toCatalogQuery,
-} from '@/facades/catalog';
+// Módulos específicos (não o índice): o loader fica no bundle inicial.
+import { catalogPageSize, toCatalogQuery } from '@/facades/catalog/catalog-url';
+import { catalogQueries, featuredQueries } from '@/facades/catalog/catalog.queries';
 import { HomePage } from '@/pages/home/home-page';
 
 export const Route = createFileRoute('/')({

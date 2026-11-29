@@ -1,6 +1,7 @@
 import type { AxiosInstance } from 'axios';
 import { CART_TOKEN_HEADER, REQUEST_ID_HEADER } from '@/contracts';
 import { createUuid } from '@/lib/ids';
+import { afterStartup } from '@/lib/startup-gate';
 import { normalizeError } from './errors';
 import { sessionBridge } from './session-bridge';
 
@@ -19,6 +20,11 @@ function bearerTokenOf(error: unknown): string | null {
  * (pedido idempotente), para nunca duplicar uma operação.
  */
 export function installInterceptors(instance: AxiosInstance): void {
+  // Com mocks, a primeira requisição espera o Service Worker (o app já renderizou).
+  instance.interceptors.request.use(async (config) => {
+    await afterStartup();
+    return config;
+  });
   instance.interceptors.request.use((config) => {
     const token = sessionBridge.getToken();
     if (token && !config.headers.has('Authorization')) {

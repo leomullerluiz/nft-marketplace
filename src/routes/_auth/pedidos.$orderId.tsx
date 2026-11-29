@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { loadOrder } from '@/facades/orders';
+import { loadOrder } from '@/facades/orders/order.queries';
 import { OrderStatusPage } from '@/pages/orders/order-status-page';
 import { OrderForbiddenPage, OrderNotFoundPage } from '@/pages/not-found/not-found-page';
 

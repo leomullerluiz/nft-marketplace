@@ -3,6 +3,14 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "sideEffects": [
+    "*.css",
+    "./src/main.tsx",
+    "./src/styles/fonts.ts",
+    "./src/mocks/**",
+    "./src/test/**",
+    "./.storybook/**"
+  ],
   "engines": {
     "node": ">=22.12"
   },
@@ -12,6 +20,9 @@
     "build:demo": "tsc -b && vite build --mode demo",
     "build:test": "vite build --mode test",
     "preview": "vite preview --port 4173",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "analyze": "ANALYZE=1 vite build --mode demo",
+    "budget": "node scripts/bundle-budget.mjs",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -109,6 +120,7 @@
     "postcss": "^8.4.47",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "rollup-plugin-visualizer": "^7.3.0",
     "storybook": "^10.6.9",
     "tailwindcss": "^3.4.11",
     "typescript": "^5.5.3",

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Outlet, useNavigate, useRouteContext, useRouterState } from '@tanstack/react-router';
 import { useDocumentHead, useRouteFocus } from '@/app/document-head';
 import { AUTH_DIALOGS } from '@/app/search-params';
@@ -13,7 +14,17 @@ import { useNewsletterFacade } from '@/facades/newsletter';
 import { useSessionFacade } from '@/facades/session';
 import { withoutAuthParams } from '@/lib/auth-href';
 import { cn } from '@/lib/utils';
-import { AuthDialogContainer, type AuthDialogMode } from '../auth/auth-dialog-container';
+import type { AuthDialogMode } from '../auth/auth-dialog-container';
+
+/**
+ * Login/cadastro sob demanda (SPEC-21): o diálogo e o react-hook-form só
+ * descem quando ele abre, fora do bundle inicial.
+ */
+const AuthDialogContainer = lazy(() =>
+  import('../auth/auth-dialog-container').then((module) => ({
+    default: module.AuthDialogContainer,
+  })),
+);
 
 /** Flags de layout da rota mais profunda que as declara (`staticData`). */
 function useLayoutFlags() {
@@ -103,7 +114,12 @@ export function AppShell() {
         <OfflineBanner status={realtimeStatus} />
       )}
       <RealtimeChangeBanner changes={realtimeChanges.changes} onDismiss={realtimeChanges.dismiss} />
-      <main id="conteudo" className={cn('flex-1', flags.mobileNav && 'pb-24 md:pb-0')}>
+      {/* Altura mínima de uma tela: o rodapé começa abaixo da dobra e não "pula"
+          quando o skeleton dá lugar ao conteúdo (CLS, SPEC-21). */}
+      <main
+        id="conteudo"
+        className={cn('min-h-[100dvh] flex-1', flags.mobileNav && 'pb-24 md:pb-0')}
+      >
         <Outlet />
       </main>
       {flags.footer && (
@@ -116,7 +132,9 @@ export function AppShell() {
       {flags.mobileNav && <MobileBottomNav active={flags.mobileNavItem} cartCount={cartCount} />}
       {/* Fora do <main>: o conteúdo ao fundo fica inerte enquanto o diálogo está aberto. */}
       {authDialog && session.status !== 'authenticated' && (
-        <AuthDialogContainer tab={authDialog.tab} mode={authDialog.mode} />
+        <Suspense fallback={null}>
+          <AuthDialogContainer tab={authDialog.tab} mode={authDialog.mode} />
+        </Suspense>
       )}
     </div>
   );

@@ -274,8 +274,10 @@ test.describe('sessão', () => {
 
     const dialog = auth.dialog();
     await expect(dialog).toBeVisible();
-    const box = await dialog.boundingBox();
-    expect(box?.width).toBe(page.viewportSize()?.width);
+    // Tela cheia (espera o fim da animação de abertura).
+    await expect
+      .poll(async () => (await dialog.boundingBox())?.width)
+      .toBe(page.viewportSize()?.width);
     await expect(dialog.getByRole('tablist')).toBeHidden();
     await expect(dialog.getByRole('button', { name: 'Crie uma conta' })).toBeVisible();
 
