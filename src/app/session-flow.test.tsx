@@ -49,6 +49,8 @@ async function fillLogin(
 
 describe('login', () => {
   it('a partir do guard do checkout volta para o checkout, logado', async () => {
+    // Item de visitante: entra no carrinho de ana no login (o pagamento exige itens).
+    await api.cart.addItem({ nftId: 'emerald-ape-042', editionId: '1-50', quantity: 1 });
     const { router, user } = await renderApp('/checkout/pagamento');
     await heading('Entrar');
     expect(router.state.location.pathname).toBe('/entrar');

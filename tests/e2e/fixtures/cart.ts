@@ -28,3 +28,26 @@ export async function addGuestCartItem(
     { body: item, key: CART_TOKEN_STORAGE_KEY },
   );
 }
+
+/** Item no carrinho do usuário logado (`Authorization` com o token da sessão). */
+export async function addUserCartItem(
+  page: Page,
+  token: string,
+  item = { nftId: 'emerald-ape-042', editionId: '1-50', quantity: 1 },
+): Promise<void> {
+  await page.evaluate(
+    async ({ body, token: bearer }) => {
+      const response = await window.fetch('/api/cart/items', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${bearer}`,
+        },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error(`Carrinho falhou: HTTP ${response.status}`);
+    },
+    { body: item, token },
+  );
+}

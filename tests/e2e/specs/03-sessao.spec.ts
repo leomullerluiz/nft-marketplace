@@ -9,7 +9,7 @@
 import { addGuestCartItem } from '../fixtures/cart';
 import { USERS } from '../fixtures/users';
 import { expect, test } from '../fixtures/test';
-import { AuthPage, HomePage, NftDetailPage } from '../pages';
+import { AuthPage, CheckoutPage, HomePage, NftDetailPage } from '../pages';
 
 const DRAFT_KEY = (userId: string) => `kurio:checkout-draft:${userId}`;
 /** Validade padrão da sessão simulada: 30 min. */
@@ -60,6 +60,8 @@ test.describe('sessão', () => {
     const auth = new AuthPage(page);
     await page.goto('/checkout/pagamento');
     await expect(page).toHaveURL('/entrar?redirect=%2Fcheckout%2Fpagamento');
+    // Item de visitante: vai para o carrinho de ana no login (o pagamento exige itens).
+    await addGuestCartItem(page);
 
     await auth.fillLogin(USERS.ana.email, 'senha-errada');
     await expect(auth.formAlert()).toHaveText('E-mail ou senha incorretos');
@@ -127,14 +129,17 @@ test.describe('sessão', () => {
   }) => {
     await page.clock.install();
     const auth = new AuthPage(page);
+    const checkout = new CheckoutPage(page);
     await auth.gotoLogin('/checkout/pagamento');
+    await addGuestCartItem(page);
     await auth.login('ana');
     await auth.expectHeading('Pagamento');
     // Rascunho que o formulário de pagamento grava (SPEC-17).
-    await page.evaluate(
-      (key) => sessionStorage.setItem(key, '{"name":"Ana Lima"}'),
-      DRAFT_KEY('u-ana'),
-    );
+    await checkout.openCollectorForm();
+    await checkout.field('Observação do colecionador \\(opcional\\)').fill('Para a coleção');
+    await expect
+      .poll(() => page.evaluate((key) => sessionStorage.getItem(key), DRAFT_KEY('u-ana')))
+      .toContain('Para a coleção');
 
     await mocks.expireSession('u-ana');
     await page.clock.fastForward(PAST_SESSION_TTL);
@@ -142,8 +147,9 @@ test.describe('sessão', () => {
 
     await auth.login('ana');
     await expect(page).toHaveURL('/checkout/pagamento');
-    expect(await page.evaluate((key) => sessionStorage.getItem(key), DRAFT_KEY('u-ana'))).toBe(
-      '{"name":"Ana Lima"}',
+    await checkout.openCollectorForm();
+    await expect(checkout.field('Observação do colecionador \\(opcional\\)')).toHaveValue(
+      'Para a coleção',
     );
 
     // Expira de novo e quem entra é outra pessoa: o rascunho de ana é descartado.

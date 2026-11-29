@@ -103,3 +103,22 @@ Dialog (desktop) / Drawer bottom (mobile) com foco preso: itens, carteira e rede
 - [ ] Carteiras cadastradas usadas; conexão, recusa e desconexão simuladas.
 - [ ] Rascunho preservado em expiração de sessão.
 - [ ] Revisão acessível (foco, anúncios, motivo do bloqueio em texto).
+
+## Notas de implementação (29/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Campos do formulário | `CheckoutCollectorForm` com Nome de exibição, Nome de usuário, E-mail, Rede, Endereço da carteira (somente leitura + "Trocar carteira"), ENS, Código de indicação e Observação (≤ 280, contador). Os 10 campos do Figma foram reduzidos aos que têm função (comentário #20); "Código de indicação" é opcional | Registro para o ARCHITECTURE.md, que só é criado na SPEC-22 |
+| Nome do componente | `CheckoutCollectorForm` (story `Marketplace/Checkout/CheckoutCollectorForm`) em vez de `CollectorProfileForm` | O nome já é do formulário de perfil (SPEC-14), com outros campos |
+| Esquema | `CollectorFormSchema` em `contracts/orders.ts`, ao lado do `CollectorInput`; vazios viram `undefined` no envio (`toCreateOrderCollector`) | A facade (validação) e o componente (tipos) usam o mesmo esquema sem cruzar camadas |
+| Desatualização na revisão | A facade assina `nft.updated` e marca a revisão como desatualizada só se o evento é **posterior** à cotação (`occurredAt > issuedAt`) e muda preço ou deixa a edição sem estoque suficiente | O evento disparado pela própria cotação da revisão (cenário `price-change-checkout`) pode chegar depois da resposta; com o relógio do cliente, a revisão nasceria desatualizada |
+| Base do diff | A diferença é sempre contra a última cotação **aceita** (a do resumo ao abrir; a da revisão depois de "Aceitar novos valores" ou quando não há mudanças) | Mudança não aceita continua aparecendo depois de "Atualizar valores" |
+| Validade | Relógio de 1 s só com a revisão aberta; "Cotação válida por m:ss" com `aria-live="off"` e anúncio único ao expirar | Como na spec |
+| Confirmar | `confirm()` cria o pedido (`POST /orders`) e devolve o `Order`; a página navega para `/pedidos/$orderId`. Cliques repetidos recebem a mesma promise; o mesmo corpo reusa a mesma `Idempotency-Key`. `QUOTE_OUTDATED`, `QUOTE_EXPIRED` e `AVAILABILITY_CONFLICT` voltam à revisão com a cotação de `details.quote`; `WALLET_DISCONNECTED` desconecta | Tentativa persistida, retentativas e estados do pedido ficam na SPEC-18 |
+| Guard da rota | `beforeLoad` redireciona para `/carrinho` com toast quando o carrinho está vazio. O redirecionamento por tentativa pendente fica na SPEC-18 | Ainda não existe tentativa persistida |
+| Pré-preenchimento | Perfil preenche só os campos vazios (o que já foi digitado vence); com rascunho, o perfil não é usado | Achado no E2E: o perfil chegando depois apagava o que a pessoa tinha digitado |
+| Rascunho | `sessionStorage['kurio:checkout-draft:<userId>']` com formulário, carteira e rede; debounce de 300 ms e gravação imediata ao sair da página (ex.: sessão expirou); removido ao criar o pedido | Como na spec |
+| Mobile | Formulário em `Collapsible` "Dados do colecionador"; com erro, abre e foca o primeiro campo. Opções de carteira com menu ⋮ (Conectar/Desconectar, Editar). Revisão em gaveta (`vaul`) | Como na spec |
+| Sem carteira | Card "Cadastre uma carteira para continuar" → `/carteiras?redirect=/checkout/pagamento`; a tela de carteiras mostra "Voltar ao pagamento" quando a principal existe | Fecha o caminho de volta |
+| `WalletOption` | Linhas: apelido (com o estado à direita), provedor · rede, endereço | No mobile, nome, provedor e estado quebravam palavra por palavra |
+| Testes | jsdom sem `setPointerCapture` (usado pela gaveta) recebeu stub no setup; testes de sessão que iam ao pagamento com carrinho vazio agora adicionam um item de visitante antes do login | Comportamento novo do guard |

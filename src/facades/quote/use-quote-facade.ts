@@ -16,7 +16,7 @@ export interface QuoteFacade extends Facade<Quote> {
 }
 
 export interface QuoteFacadeOptions {
-  /** Rede inicial (no checkout vem da carteira, SPEC-17). */
+  /** Rede controlada por quem usa (no checkout vem da carteira, SPEC-17). */
   network?: Network;
   /** `review`: cotação da revisão do pedido (SPEC-17). */
   purpose?: 'summary' | 'review';
@@ -28,7 +28,8 @@ export interface QuoteFacadeOptions {
  * valores anteriores ficam marcados como desatualizados.
  */
 export function useQuoteFacade(options: QuoteFacadeOptions = {}): QuoteFacade {
-  const [network, setNetwork] = useState<Network>(options.network ?? 'ethereum');
+  const [ownNetwork, setNetwork] = useState<Network>('ethereum');
+  const network = options.network ?? ownNetwork;
   const scope = useCartScope();
   const cart = useCartDetail();
   const version = cart?.version ?? 0;

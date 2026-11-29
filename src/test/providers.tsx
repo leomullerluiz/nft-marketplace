@@ -15,6 +15,7 @@ import {
 } from '@tanstack/react-router';
 import { createContext, useContext, type ReactNode } from 'react';
 import type { User } from '@/contracts';
+import { RealtimeContext, type RealtimeRuntime } from '@/facades/realtime';
 import { configureSessionBridge } from '@/services/http';
 import { createTestQueryClient } from './query-client';
 
@@ -27,6 +28,8 @@ export interface ProviderOptions {
    */
   session?: { token: string; user?: User };
   queryClient?: QueryClient;
+  /** Tempo real falso (cliente com `subscribe`), para facades que assinam eventos. */
+  realtime?: RealtimeRuntime;
 }
 
 const ContentContext = createContext<ReactNode>(null);
@@ -69,9 +72,11 @@ export async function createTestProviders(options: ProviderOptions = {}): Promis
   function Wrapper({ children }: { children: ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <ContentContext.Provider value={children}>
-          <RouterProvider router={router} />
-        </ContentContext.Provider>
+        <RealtimeContext.Provider value={options.realtime ?? null}>
+          <ContentContext.Provider value={children}>
+            <RouterProvider router={router} />
+          </ContentContext.Provider>
+        </RealtimeContext.Provider>
       </QueryClientProvider>
     );
   }

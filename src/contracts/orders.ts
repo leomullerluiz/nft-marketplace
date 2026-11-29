@@ -104,3 +104,50 @@ export const CreateOrderInputSchema = z.object({
   note: NoteSchema.optional(),
 });
 export type CreateOrderInput = z.infer<typeof CreateOrderInputSchema>;
+
+/** Opcional no formulário: campo vazio vale como "não informado". */
+const optionalText = <T extends z.ZodType<string, string>>(schema: T) =>
+  z.union([z.literal(''), schema]);
+
+/**
+ * Formulário "Perfil do colecionador" do pagamento (SPEC-17): os campos do
+ * `CollectorInput` mais a observação. Rede e carteira vêm da seleção da
+ * carteira, fora do formulário. Vazios viram `undefined` no envio
+ * (`toCreateOrderCollector`).
+ */
+export const CollectorFormSchema = z.object({
+  displayName: DisplayNameSchema,
+  username: UsernameSchema,
+  email: EmailSchema,
+  ensName: optionalText(EnsNameSchema),
+  referralCode: z.string().trim().max(20, 'Código de indicação muito longo'),
+  note: NoteSchema,
+});
+export type CollectorFormValues = z.input<typeof CollectorFormSchema>;
+export type CollectorFormOutput = z.output<typeof CollectorFormSchema>;
+
+export const EMPTY_COLLECTOR_FORM: CollectorFormValues = {
+  displayName: '',
+  username: '',
+  email: '',
+  ensName: '',
+  referralCode: '',
+  note: '',
+};
+
+/** Valores validados do formulário → `collector` e `note` do `POST /orders`. */
+export function toCreateOrderCollector(values: CollectorFormOutput): {
+  collector: CollectorInput;
+  note?: string;
+} {
+  return {
+    collector: {
+      displayName: values.displayName,
+      username: values.username,
+      email: values.email,
+      ...(values.ensName ? { ensName: values.ensName } : {}),
+      ...(values.referralCode ? { referralCode: values.referralCode } : {}),
+    },
+    ...(values.note ? { note: values.note } : {}),
+  };
+}

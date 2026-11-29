@@ -71,3 +71,7 @@ window.scrollTo = () => {};
 Element.prototype.scrollIntoView ??= () => {};
 // O axe tenta usar canvas na checagem de contraste; sem canvas ele pula essa etapa.
 HTMLCanvasElement.prototype.getContext = () => null;
+// Gaveta (vaul) captura o ponteiro ao arrastar; jsdom não implementa.
+Element.prototype.setPointerCapture ??= () => {};
+Element.prototype.releasePointerCapture ??= () => {};
+Element.prototype.hasPointerCapture ??= () => false;

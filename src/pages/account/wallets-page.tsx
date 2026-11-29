@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { Wallet as WalletIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import {
@@ -17,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import type { Wallet } from '@/contracts';
@@ -56,7 +58,7 @@ function WalletsSkeleton() {
 }
 
 /** Carteiras principal e secundária (opções no pagamento). */
-export function WalletsPage() {
+export function WalletsPage({ returnTo }: { returnTo?: '/checkout/pagamento' } = {}) {
   const wallets = useWalletsFacade();
   const sameAsPrimaryId = useId();
   const [secondaryMode, setSecondaryMode] = useState<'view' | 'form'>('view');
@@ -82,6 +84,11 @@ export function WalletsPage() {
         <p className="max-w-prose text-body text-muted-foreground">
           Estas carteiras ficam disponíveis no pagamento e para receber NFTs comprados.
         </p>
+        {returnTo && primary && (
+          <Button asChild variant="outline" className="justify-self-start">
+            <Link to={returnTo}>Voltar ao pagamento</Link>
+          </Button>
+        )}
       </div>
 
       {wallets.view === 'loading' && <WalletsSkeleton />}

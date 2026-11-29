@@ -17,8 +17,17 @@ export interface OrderSummaryProps {
   refreshing?: boolean;
   promo: PromoCodeInputProps;
   ctaLabel?: string;
-  /** Destino do CTA (ex.: `/checkout/pagamento`). */
-  ctaTo: '/checkout/pagamento';
+  /** Destino do CTA como link (ex.: `/checkout/pagamento`). */
+  ctaTo?: '/checkout/pagamento';
+  /** CTA como botão (ex.: "Revisar pedido" no pagamento). */
+  onCta?: () => void;
+  ctaLoading?: boolean;
+  /** Título da seção no desktop (padrão "Resumo da carteira"). */
+  title?: string;
+  /** Conteúdo logo após o título (ex.: itens no pagamento). */
+  children?: ReactNode;
+  /** Conteúdo antes do CTA (ex.: "Carteira e rede"). */
+  beforeCta?: ReactNode;
   /** CTA desabilitado com motivo (texto visível, ligado ao botão). */
   blockedReason?: string | null;
   /** `mobile`: barra fixa no rodapé, colapsável (total + CTA; expande detalhes e cupom). */
@@ -110,11 +119,15 @@ function Values({
 function Cta({
   label,
   to,
+  onClick,
+  loading,
   blockedReason,
   reasonId,
 }: {
   label: string;
   to: OrderSummaryProps['ctaTo'];
+  onClick?: () => void;
+  loading?: boolean;
   blockedReason?: string | null;
   reasonId: string;
 }) {
@@ -128,6 +141,13 @@ function Cta({
           {blockedReason}
         </p>
       </div>
+    );
+  }
+  if (onClick || !to) {
+    return (
+      <Button type="button" size="lg" className="w-full" onClick={onClick} loading={loading}>
+        {label}
+      </Button>
     );
   }
   return (
@@ -145,6 +165,11 @@ export function OrderSummary({
   promo,
   ctaLabel = 'Conectar e finalizar',
   ctaTo,
+  onCta,
+  ctaLoading,
+  title = 'Resumo da carteira',
+  children,
+  beforeCta,
   blockedReason,
   variant = 'desktop',
   footer,
@@ -192,7 +217,14 @@ export function OrderSummary({
             <PromoCodeInput {...promo} variant="pill" />
             <Values quote={quote} loading={loading} refreshing={refreshing} />
           </div>
-          <Cta label={ctaLabel} to={ctaTo} blockedReason={blockedReason} reasonId={reasonId} />
+          <Cta
+            label={ctaLabel}
+            to={ctaTo}
+            onClick={onCta}
+            loading={ctaLoading}
+            blockedReason={blockedReason}
+            reasonId={reasonId}
+          />
         </div>
       </section>
     );
@@ -207,11 +239,20 @@ export function OrderSummary({
       )}
     >
       <h2 id={`${detailsId}-titulo`} className="text-title font-bold">
-        Resumo da carteira
+        {title}
       </h2>
+      {children}
       <PromoCodeInput {...promo} />
       <Values quote={quote} loading={loading} refreshing={refreshing} />
-      <Cta label={ctaLabel} to={ctaTo} blockedReason={blockedReason} reasonId={reasonId} />
+      {beforeCta}
+      <Cta
+        label={ctaLabel}
+        to={ctaTo}
+        onClick={onCta}
+        loading={ctaLoading}
+        blockedReason={blockedReason}
+        reasonId={reasonId}
+      />
       {footer}
     </section>
   );

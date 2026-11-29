@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
+import { fillCart } from '../../../.storybook/helpers/cart';
 import { AuthDialogContainer } from './auth-dialog-container';
 
 /**
@@ -33,6 +34,10 @@ async function signIn(password: string) {
 
 /** Login válido vindo do guard do checkout: volta para o pagamento, logado. */
 export const Desktop: Story = {
+  // Item de visitante: entra no carrinho de ana no login (o pagamento exige itens).
+  beforeEach: async () => {
+    await fillCart([{ nftId: 'emerald-ape-042', editionId: '1-50', quantity: 1 }]);
+  },
   play: async ({ canvasElement }) => {
     await signIn('Kurio@2026');
     const canvas = within(canvasElement);
