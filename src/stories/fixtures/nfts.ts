@@ -2,7 +2,16 @@
  * Dados de exemplo para stories de componentes (sem MSW). Stories de página
  * (`Pages/`) usam a API simulada de verdade.
  */
-import type { CartItem, Facet, ImageRef, Network, NftDetail, NftSummary, Quote } from '@/contracts';
+import type {
+  CartItem,
+  Facet,
+  ImageRef,
+  Network,
+  NftDetail,
+  NftSummary,
+  Quote,
+  Wallet,
+} from '@/contracts';
 import { eth, type EthString } from '@/lib/eth';
 
 const PALETTES = [
@@ -178,3 +187,29 @@ export const storyQuote: Quote = {
   issuedAt: '2026-07-29T12:00:00.000Z',
   expiresAt: '2026-07-29T12:02:00.000Z',
 };
+
+/** Carteiras para stories (endereços do Figma). */
+export const storyWallets: Wallet[] = [
+  {
+    id: 'w-primary',
+    slot: 'primary',
+    label: 'Principal',
+    provider: 'metamask',
+    address: '0xA91F3b5C7d9E0f1A2b3C4d5E6f7A8b9C0d1EE82C',
+    network: 'ethereum',
+    ensName: null,
+    sameAsPrimary: false,
+    updatedAt: '2026-07-29T12:00:00.000Z',
+  },
+  {
+    id: 'w-secondary',
+    slot: 'secondary',
+    label: 'Reserva',
+    provider: 'coinbase',
+    address: '0x5B7e2D9c4A1f8E3b6C0d2F4a9B1c3E5d7F9a0B2C',
+    network: 'polygon',
+    ensName: 'nova.kurio.eth',
+    sameAsPrimary: false,
+    updatedAt: '2026-07-29T12:00:00.000Z',
+  },
+];

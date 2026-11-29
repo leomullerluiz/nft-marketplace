@@ -78,3 +78,16 @@ A conexão é estado de sessão do checkout (não persiste após logout); a desc
 - [ ] Principal e secundária com cadastro, edição e remoção (secundária), persistentes.
 - [ ] Validação do cliente e da API por campo.
 - [ ] Conexão simulada com sucesso, recusa e desconexão disponível para o checkout.
+
+## Notas de implementação (29/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Resultado das ações | `savePrimary`/`saveSecondary`/`removeSecondary` devolvem `{ ok, error }` com `fieldErrors` por campo | Mesmo padrão de sessão e perfil |
+| Conexão (checkout) | `useWalletConnection` guarda o estado no cache privado (`['private', userId, 'wallet-connection']`, com `initialData`) | Compartilhado entre os passos do checkout e limpo no logout; sem `initialData`, uma busca inicial atrasada sobrescrevia a conexão recém-feita (achado no teste) |
+| Formulário | Rede filtrada pelo provedor (troca automática se a escolhida não for aceita); ENS desabilitado em Solana; ENS vazio vira `null` antes de validar; botão "Colar endereço" | A regra simulada fica visível no formulário |
+| Validação no envio | `WalletForm` valida no envio e revalida a cada tecla (não ao sair do campo) | Validar ao sair do campo exibia o erro no momento do toque em "Salvar", empurrava o botão e o toque não enviava (achado no E2E mobile) |
+| "Igual à carteira principal" | Checkbox marca na hora (volta se o servidor recusar); desmarcar abre o formulário da secundária | Resposta imediata ao clique |
+| Remover secundária | Menu ⋮ (Editar, Remover) + `AlertDialog` de confirmação | Como na spec |
+| Seleção por setas | `WalletSelector` usa o `RadioGroup` do Radix: a seta seleciona quando o foco chega; nos testes a tecla é segurada (`{ArrowDown>}`) | O foco do Radix vem num `setTimeout`; o `userEvent` soltava a tecla antes |
+| Ponte com o pagamento | `WalletSelector`/`WalletOption` e `useWalletConnection` prontos; o E2E "carteiras como opções no pagamento" fica na SPEC-17 | A tela de pagamento ainda é provisória |

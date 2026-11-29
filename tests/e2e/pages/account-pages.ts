@@ -41,6 +41,20 @@ export class WalletsPage extends AccountPage {
   goto() {
     return this.page.goto('/carteiras');
   }
+
+  section(name: 'Carteira principal' | 'Carteira secundária'): Locator {
+    return this.page.locator('section').filter({
+      has: this.page.getByRole('heading', { level: 2, name }),
+    });
+  }
+
+  field(scope: Locator, label: string): Locator {
+    return scope.getByLabel(new RegExp(`^${label}\\*?$`));
+  }
+
+  sameAsPrimary(): Locator {
+    return this.page.getByRole('checkbox', { name: 'Igual à carteira principal' });
+  }
 }
 
 /** Lista de interesse (SPEC-12). */

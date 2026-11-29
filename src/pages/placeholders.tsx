@@ -24,7 +24,3 @@ export function OrderStatusPage({ orderId }: { orderId: string }) {
     />
   );
 }
-
-export function WalletsPage() {
-  return <PlaceholderPage title="Carteiras" spec="SPEC-15" />;
-}

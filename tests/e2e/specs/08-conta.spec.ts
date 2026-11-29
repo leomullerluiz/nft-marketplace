@@ -1,12 +1,13 @@
 /**
- * SPEC-14 — perfil do colecionador (§9.8, parte perfil): edição persistida,
- * conflito de usuário, avatar, troca de senha e layout responsivo.
+ * SPEC-14/15 — área de conta (§9.8): perfil (edição persistida, conflito de
+ * usuário, avatar, senha, layout responsivo) e carteiras (validação,
+ * persistência, secundária igual à principal e remoção).
  */
 import type { Page } from '@playwright/test';
 import { loginViaApi } from '../fixtures/auth';
 import { USERS } from '../fixtures/users';
 import { expect, test } from '../fixtures/test';
-import { AuthPage, ProfilePage } from '../pages';
+import { AuthPage, ProfilePage, WalletsPage } from '../pages';
 
 /** PNG 1×1 válido. */
 const PNG = Buffer.from(
@@ -121,4 +122,68 @@ test.describe('perfil', () => {
     const widths = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     expect(widths[0]).toBeLessThanOrEqual(widths[1]!);
   });
+});
+
+test.describe('carteiras', () => {
+  test('bruno: endereço inválido → erro; corrige → salva; refresh mantém', async ({ page }) => {
+    await page.goto('/');
+    await loginViaApi(page, 'bruno');
+    const wallets = new WalletsPage(page);
+    await wallets.goto();
+    const primary = wallets.section('Carteira principal');
+    await expect(page.getByText(/necessária para comprar/)).toBeVisible();
+
+    await wallets.field(primary, 'Apelido').fill('Minha');
+    await wallets.field(primary, 'Endereço da carteira').fill('0x123');
+    await primary.getByRole('button', { name: 'Salvar carteira' }).click();
+    const address = wallets.field(primary, 'Endereço da carteira');
+    await expect(address).toBeFocused();
+    await expect(address).toHaveAccessibleDescription(
+      'Informe um endereço 0x com 40 caracteres hexadecimais',
+    );
+
+    await address.fill(`0x${'b'.repeat(40)}`);
+    await primary.getByRole('button', { name: 'Salvar carteira' }).click();
+    await expect(page.getByText('Carteira principal salva').first()).toBeVisible();
+
+    await page.reload();
+    await expect(wallets.field(wallets.section('Carteira principal'), 'Apelido')).toHaveValue(
+      'Minha',
+    );
+    await expect(
+      wallets.field(wallets.section('Carteira principal'), 'Endereço da carteira'),
+    ).toHaveValue(`0x${'b'.repeat(40)}`);
+  });
+
+  test('"Igual à carteira principal" cria a secundária; remover pede confirmação', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await loginViaApi(page, 'ana');
+    const wallets = new WalletsPage(page);
+    await wallets.goto();
+    const secondary = wallets.section('Carteira secundária');
+    await expect(secondary.getByRole('article', { name: /Reserva/ })).toBeVisible();
+
+    await wallets.sameAsPrimary().check();
+    const card = secondary.getByRole('article', { name: /Principal, MetaMask/ });
+    await expect(card).toContainText('Igual à carteira principal');
+
+    await card.getByRole('button', { name: 'Ações da carteira Principal' }).click();
+    await page.getByRole('menuitem', { name: 'Remover' }).click();
+    const confirm = page.getByRole('alertdialog', { name: 'Remover carteira secundária?' });
+    await confirm.getByRole('button', { name: 'Remover' }).click();
+    await expect(
+      secondary.getByText('Você ainda não adicionou uma carteira secundária.'),
+    ).toBeVisible();
+
+    await page.reload();
+    await expect(
+      wallets
+        .section('Carteira secundária')
+        .getByText('Você ainda não adicionou uma carteira secundária.'),
+    ).toBeVisible();
+  });
+
+  // Carteiras como opções no pagamento: coberto na SPEC-17 (tela de pagamento).
 });
