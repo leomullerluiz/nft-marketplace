@@ -6,6 +6,7 @@ type ToasterProps = React.ComponentProps<typeof Sonner>;
 /**
  * Toasts no tema Kurio (único, escuro). Cada tipo tem ícone próprio para o
  * estado não depender só de cor; `richColors` fica desligado.
+ * No mobile ficam acima das barras inferiores fixas.
  */
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
@@ -13,6 +14,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme="dark"
       className="toaster group"
       richColors={false}
+      // Mobile: acima da barra inferior e das barras fixas de compra (não cobre ações).
+      mobileOffset={{ bottom: 'calc(6.5rem + env(safe-area-inset-bottom))' }}
       icons={{
         success: <CheckCircle2 aria-hidden="true" className="size-4 text-success" />,
         error: <AlertCircle aria-hidden="true" className="size-4 text-destructive-text" />,

@@ -2,7 +2,7 @@
  * Dados de exemplo para stories de componentes (sem MSW). Stories de página
  * (`Pages/`) usam a API simulada de verdade.
  */
-import type { Facet, ImageRef, Network, NftSummary } from '@/contracts';
+import type { Facet, ImageRef, Network, NftDetail, NftSummary } from '@/contracts';
 import { eth, type EthString } from '@/lib/eth';
 
 const PALETTES = [
@@ -88,4 +88,49 @@ export const storyFacets: {
     { value: 'solana', label: 'Solana', count: 86 },
   ],
   priceRange: { min: eth('0.02'), max: eth('12.3') },
+};
+
+/** Detalhe completo para stories de produto. */
+export const storyNftDetail: NftDetail = {
+  ...storyNft,
+  description:
+    'Emerald Ape #042 faz parte da coleção Arte digital. Peça com contrato verificado na rede Ethereum, criada por Iara Duarte.',
+  gallery: [0, 1, 2, 3].map((index) => ({
+    ...art(storyNft.name, index),
+    alt: `Arte do NFT ${storyNft.name}, variação ${index + 1} de 4`,
+  })),
+  editions: [
+    { id: '1-1', label: '1/1', supply: 1, available: 0, maxPerOrder: 1 },
+    { id: '1-10', label: '1/10', supply: 10, available: 4, maxPerOrder: 2 },
+    { id: '1-50', label: '1/50', supply: 50, available: 12, maxPerOrder: 3 },
+    { id: 'open', label: 'ABERTA', supply: null, available: 999, maxPerOrder: 10 },
+  ],
+  attributes: [
+    { trait: 'Fundo', value: 'Âmbar' },
+    { trait: 'Série', value: 'Kurio Apes' },
+    { trait: 'Raridade', value: 'Comum' },
+  ],
+  contract: {
+    address: '0x7A42000000000000000000000000000000019E8a',
+    standard: 'ERC-721',
+    verified: true,
+  },
+  copyright: '© 2026 Iara Duarte. Licença de uso pessoal e exibição.',
+  creator: { name: 'Iara Duarte', handle: '@iara' },
+  reviews: [
+    {
+      id: 'r1',
+      author: 'Marina C.',
+      rating: 5,
+      comment: 'Arte impecável e entrega instantânea na carteira.',
+      createdAt: '2026-07-20T12:00:00.000Z',
+    },
+    {
+      id: 'r2',
+      author: 'Diego R.',
+      rating: 4,
+      comment: 'Ótima peça, a edição 1/50 vale muito.',
+      createdAt: '2026-07-18T12:00:00.000Z',
+    },
+  ],
 };

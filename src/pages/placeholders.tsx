@@ -7,24 +7,6 @@ import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { PlaceholderPage } from './shared/placeholder-page';
 
-export function NftDetailPage({ name, description }: { name: string; description: string }) {
-  return (
-    <PlaceholderPage
-      title={name}
-      spec="SPEC-11"
-      description={description}
-      mobileBack={{ to: '/', title: 'Detalhes' }}
-    >
-      <Button asChild>
-        <Link to="/carrinho">Ir para o carrinho</Link>
-      </Button>
-      <Button asChild variant="link">
-        <Link to="/">Voltar ao catálogo</Link>
-      </Button>
-    </PlaceholderPage>
-  );
-}
-
 export function CartPage() {
   return (
     <PlaceholderPage

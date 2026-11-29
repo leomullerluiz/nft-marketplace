@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 interface MobileTopBarProps {
   /** Título visual da barra (o `<h1>` da página continua no conteúdo). */
   title: string;
-  /** Destino do voltar; sem ele, volta no histórico. */
+  /** Destino do voltar; sem ele, volta no histórico (ou vai à Início no acesso direto). */
   backTo?: '/' | '/carrinho' | '/perfil';
   backLabel?: string;
   /** Ação à direita (ex.: favoritar no detalhe). */
@@ -44,7 +44,10 @@ export function MobileTopBar({
           size="icon"
           className={backClasses}
           aria-label={backLabel}
-          onClick={() => router.history.back()}
+          onClick={() =>
+            // Acesso direto (sem histórico no app): volta para a Início.
+            router.history.canGoBack() ? router.history.back() : void router.navigate({ to: '/' })
+          }
         >
           <ArrowLeft />
         </Button>

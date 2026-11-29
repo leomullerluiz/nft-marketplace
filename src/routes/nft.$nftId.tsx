@@ -2,7 +2,8 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { nftSearchSchema } from '@/app/search-params';
 import { ensureNftDetail } from '@/facades/nft';
 import { NftNotFoundPage } from '@/pages/not-found/not-found-page';
-import { NftDetailPage } from '@/pages/placeholders';
+import { NftDetailSkeleton } from '@/components/marketplace/product';
+import { NftDetailPage } from '@/pages/nft/nft-detail-page';
 
 export const Route = createFileRoute('/nft/$nftId')({
   validateSearch: nftSearchSchema,
@@ -21,10 +22,14 @@ export const Route = createFileRoute('/nft/$nftId')({
   }),
   staticData: { nav: 'mercado', mobileNav: false },
   notFoundComponent: NftNotFoundPage,
+  // Carregamento demorado: skeleton com as proporções da tela.
+  pendingComponent: NftDetailSkeleton,
+  pendingMs: 300,
   component: NftDetailRoute,
 });
 
 function NftDetailRoute() {
-  const { name, description } = Route.useLoaderData();
-  return <NftDetailPage name={name} description={description} />;
+  const { nftId } = Route.useParams();
+  // `key`: trocar de NFT (carrossel) começa do zero (edição, quantidade).
+  return <NftDetailPage key={nftId} nftId={nftId} />;
 }

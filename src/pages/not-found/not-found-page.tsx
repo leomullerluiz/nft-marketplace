@@ -2,7 +2,9 @@ import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-route
 import { SearchX, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PageContainer } from '@/components/layout/basics';
+import { NftCard } from '@/components/marketplace/catalog';
 import { Button } from '@/components/ui/button';
+import { useNftSuggestions } from '@/facades/nft';
 
 function StatusPage({
   icon,
@@ -48,6 +50,15 @@ export function NotFoundPage() {
 /** 404 por recurso: NFT inexistente (link antigo ou digitado errado). */
 export function NftNotFoundPage() {
   return (
+    <>
+      <NftNotFoundStatus />
+      <NftSuggestions />
+    </>
+  );
+}
+
+function NftNotFoundStatus() {
+  return (
     <StatusPage
       icon={<SearchX aria-hidden="true" className="size-8" />}
       title="NFT não encontrado"
@@ -59,6 +70,24 @@ export function NftNotFoundPage() {
         </Link>
       </Button>
     </StatusPage>
+  );
+}
+
+/** Sugestões do catálogo abaixo do 404 do NFT. */
+function NftSuggestions() {
+  const suggestions = useNftSuggestions();
+  if (suggestions.length === 0) return null;
+  return (
+    <PageContainer className="grid gap-6 pt-0">
+      <h2 className="text-heading">Talvez você goste</h2>
+      <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {suggestions.map((nft) => (
+          <li key={nft.id}>
+            <NftCard nft={nft} variant="compact" />
+          </li>
+        ))}
+      </ul>
+    </PageContainer>
   );
 }
 

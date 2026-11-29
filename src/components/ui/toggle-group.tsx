@@ -61,6 +61,10 @@ const ToggleGroupItem = React.forwardRef<
       <ToggleGroupPrimitive.Item
         ref={ref}
         disabled={disabled || soldOut}
+        // Texto em duas linhas: o nome acessível precisa do espaço ("1/1 Esgotada").
+        aria-label={
+          soldOut && typeof children === 'string' ? `${children} ${soldOutLabel}` : undefined
+        }
         className={cn(
           toggleVariants({
             variant: context.variant || variant,

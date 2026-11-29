@@ -31,7 +31,7 @@ type Story = StoryObj<typeof meta>;
 const h1 = (canvas: ReturnType<typeof within>, name: string) =>
   canvas.findByRole('heading', { level: 1, name }, { timeout: 4000 });
 
-/** Início (destaque) → detalhe → carrinho → pagamento (protegido) → login com `redirect`. */
+/** Início (destaque) → detalhe → Comprar → carrinho → pagamento (protegido) → login com `redirect`. */
 export const FluxoDeCompraVisitante: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -49,7 +49,8 @@ export const FluxoDeCompraVisitante: Story = {
       'page',
     );
 
-    await userEvent.click(canvas.getByRole('link', { name: 'Ir para o carrinho' }));
+    // Comprar: adiciona a edição escolhida e vai ao carrinho.
+    await userEvent.click(canvas.getByRole('button', { name: 'Comprar' }));
     await h1(canvas, 'Carrinho de NFTs');
 
     await userEvent.click(canvas.getByRole('link', { name: 'Conectar e finalizar' }));

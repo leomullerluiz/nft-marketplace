@@ -102,3 +102,20 @@ Abaixo: `NftDetailsTabs` ("Detalhes do NFT" com Rede, Contrato `0x7A42…19E8` c
 - [ ] Acesso direto e refresh funcionam; 404 específico para NFT inexistente.
 - [ ] Edição indisponível e limite de quantidade respeitados na UI e na API.
 - [ ] Galeria, abas e carrossel operáveis por teclado.
+
+## Notas de implementação (28/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Carregando | O loader continua esperando o detalhe (404 e título da aba dependem dele); `pendingComponent: NftDetailSkeleton` com `pendingMs: 300` | Sem flash em rede rápida; skeleton com as proporções da tela em rede lenta |
+| Erro transitório | 503/rede caem no componente de erro da rota, dentro do layout, com "Tentar novamente"; só `NFT_NOT_FOUND` vira 404 | Não confundir falha temporária com NFT inexistente |
+| Carrinho | `useAddToCart` mínimo em `facades/cart` (grava o carrinho devolvido no cache) e `useCartDetail` para o "já no seu carrinho" | A SPEC-13 amplia no `useCartFacade` sem refazer o detalhe |
+| Conflito de estoque | `AVAILABILITY_CONFLICT`/`EDITION_SOLD_OUT` → toast com o disponível atual e revalidação do detalhe e do carrinho | Tela volta a refletir o estoque real |
+| Quantidade | Guardada por edição (trocar de edição volta para 1); sempre limitada ao máximo atual; queda de estoque abaixo do escolhido é anunciada | Mesma regra para refetch hoje e para `nft.updated` na SPEC-16 |
+| Edição padrão | Primeira disponível (1/10 no Emerald Ape), como pede a regra da spec | O Figma mostra 1/50 marcada; `?edicao=1-50` reproduz a tela |
+| Favoritar | Botão só aparece com `onFavorite` (SPEC-12) | Nunca simular sucesso |
+| Mobile | Barra fixa com preço e quantidade empilhados à esquerda e "Comprar NFT" + carrinho à direita | Em uma linha só não cabia em 390px (achado medindo a largura no navegador) |
+| Toasts no mobile | `mobileOffset` acima das barras inferiores | O toast "Adicionado ao carrinho" cobria a barra de compra e bloqueava o toque (achado no E2E) |
+| Edição esgotada | `ToggleGroupItem` com nome acessível "1/1 Esgotada" | O texto em duas linhas gerava "1/1Esgotada" |
+| Voltar no mobile | Sem histórico no app (acesso direto), "voltar" leva à Início | Antes não fazia nada |
+| Layout | Trilhas das grades em `minmax(0,1fr)` no carrossel "Mais desta coleção" | As imagens de 640px alargavam a página no mobile |

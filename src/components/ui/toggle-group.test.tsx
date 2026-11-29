@@ -28,7 +28,7 @@ describe('ToggleGroupItem', () => {
     render(<Editions />);
     const soldOut = screen.getByRole('radio', { name: /1\/10/ });
     expect(soldOut).toBeDisabled();
-    expect(soldOut).toHaveAccessibleName('1/10Esgotada');
+    expect(soldOut).toHaveAccessibleName('1/10 Esgotada');
     expect(screen.getByText('1/10')).toHaveClass('line-through');
   });
 
