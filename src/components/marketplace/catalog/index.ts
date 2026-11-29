@@ -8,6 +8,7 @@ export {
   type CatalogTabValue,
 } from './catalog-labels';
 export { CatalogToolbar, type CatalogToolbarProps } from './catalog-toolbar';
+export { FavoriteButton, type FavoriteButtonProps } from './favorite-button';
 export { FilterGroup, type FilterGroupProps } from './filter-group';
 export {
   FilterSidebar,

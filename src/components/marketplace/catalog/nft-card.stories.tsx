@@ -36,6 +36,14 @@ export const HoverActions: Story = {
 
 export const Favorited: Story = { args: { isFavorite: true } };
 
+export const NotFavorited: Story = { args: { isFavorite: false } };
+
+/** Favoritar em andamento (`aria-busy` no coração). */
+export const Pending: Story = {
+  args: { isFavorite: true, favoritePending: true, variant: 'mobile' },
+  decorators: [(Story) => <div className="w-44">{Story()}</div>],
+};
+
 export const Mobile: Story = {
   args: { variant: 'mobile', nft: storyPromoNft },
   decorators: [(Story) => <div className="w-44">{Story()}</div>],

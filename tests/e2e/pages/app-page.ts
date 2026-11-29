@@ -37,6 +37,16 @@ export abstract class AppPage {
       .first();
   }
 
+  /** Coração de um NFT (no card, no painel ou na barra do mobile). */
+  favoriteButton(nftName: string): Locator {
+    return this.page
+      .getByRole('button', {
+        name: new RegExp(`^(Favoritar|Remover) ${nftName.replace('#', '\\#')}( dos favoritos)?$`),
+      })
+      .filter({ visible: true })
+      .first();
+  }
+
   /** Menu da conta no header (logado, desktop/tablet). */
   accountMenu(name?: string): Locator {
     return this.header().getByRole('button', {

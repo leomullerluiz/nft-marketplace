@@ -1,8 +1,9 @@
-import { AlertCircle, Heart, ShoppingBag } from 'lucide-react';
+import { AlertCircle, ShoppingBag } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Edition, EditionId, NftDetail } from '@/contracts';
 import { cn } from '@/lib/utils';
+import { FavoriteButton } from '../catalog/favorite-button';
 import { PriceTag } from '../catalog/price-tag';
 import { EditionSelector } from './edition-selector';
 import { NftMetaList } from './nft-meta-list';
@@ -26,9 +27,10 @@ export interface NftPurchasePanelProps {
   pendingAction: 'add' | 'buy' | null;
   onBuy: () => void;
   onAddToCart: () => void;
-  /** Sem callback, o botão Favoritar não aparece (SPEC-12). */
+  /** Sem callback, o botão Favoritar não aparece. No mobile o coração fica na barra superior. */
   onFavorite?: () => void;
   isFavorite?: boolean;
+  favoritePending?: boolean;
   shareUrl: string;
   className?: string;
 }
@@ -121,6 +123,7 @@ export function NftPurchasePanel(props: NftPurchasePanelProps) {
     onAddToCart,
     onFavorite,
     isFavorite = false,
+    favoritePending = false,
     shareUrl,
     className,
   } = props;
@@ -140,19 +143,15 @@ export function NftPurchasePanel(props: NftPurchasePanelProps) {
     />
   );
 
-  const favorite = onFavorite && (
-    <Button
-      type="button"
-      variant="outline"
-      size={mobile ? 'icon' : 'default'}
-      aria-pressed={isFavorite}
-      aria-label={mobile ? `Favoritar ${nft.name}` : undefined}
-      onClick={onFavorite}
-      className={cn(isFavorite && 'text-coral')}
-    >
-      <Heart className={cn(isFavorite && 'fill-current')} aria-hidden="true" />
-      {!mobile && 'Favoritar'}
-    </Button>
+  const favorite = onFavorite && !mobile && (
+    <FavoriteButton
+      variant="labeled"
+      nftName={nft.name}
+      pressed={isFavorite}
+      pending={favoritePending}
+      onToggle={onFavorite}
+      className="h-12"
+    />
   );
 
   return (

@@ -6,6 +6,7 @@ import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { useCartCount } from '@/facades/cart';
+import { useApplyPendingFavorite } from '@/facades/favorites';
 import { useNewsletterFacade } from '@/facades/newsletter';
 import { useSessionFacade } from '@/facades/session';
 import { withoutAuthParams } from '@/lib/auth-href';
@@ -73,6 +74,8 @@ export function AppShell() {
   const newsletter = useNewsletterFacade();
 
   useDocumentHead();
+  // Favorito clicado como visitante: aplicado assim que a pessoa entra.
+  useApplyPendingFavorite();
   useRouteFocus();
 
   const user = session.user

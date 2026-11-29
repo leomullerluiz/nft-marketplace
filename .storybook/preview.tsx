@@ -6,6 +6,7 @@ import '@/index.css';
 import { LiveRegion } from '@/components/ui/live-region';
 import { Toaster } from '@/components/ui/sonner';
 import { handlers } from '@/mocks/handlers';
+import { loginLoader } from './decorators/with-login';
 import { mockScenarioLoader } from './decorators/with-mock-scenario';
 import { queryClientLoader, withQueryClient } from './decorators/with-query-client';
 import { withRouter } from './decorators/with-router';
@@ -26,7 +27,8 @@ const startStorybookWorker = async () => {
 
 const preview: Preview = {
   // Ordem importa: o cenário é aplicado antes de o MSW e as queries rodarem.
-  loaders: [mockScenarioLoader, mswLoader(startStorybookWorker), queryClientLoader],
+  // `loginLoader` depois do MSW: o login passa pela API simulada.
+  loaders: [mockScenarioLoader, mswLoader(startStorybookWorker), queryClientLoader, loginLoader],
   decorators: [
     (Story) => (
       <>

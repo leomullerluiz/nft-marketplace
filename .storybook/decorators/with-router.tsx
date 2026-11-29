@@ -13,7 +13,9 @@ import { createAppRouter, type AppRouter } from '@/app/router';
 import { ANONYMOUS_SESSION, type RouterSession } from '@/app/router-context';
 import { SessionProvider } from '@/app/session-provider';
 import { createSessionRuntime } from '@/app/session-runtime';
+import type { AuthResponse } from '@/contracts';
 import type { SessionRuntime } from '@/facades/session';
+import { getStoryAuth } from './with-login';
 import { getStoryQueryClient } from './with-query-client';
 
 /**
@@ -27,6 +29,7 @@ import { getStoryQueryClient } from './with-query-client';
  *   Com `appRoutes`, vira o estado inicial do `SessionProvider` (login,
  *   logout e expiração funcionam de verdade contra o MSW).
  *   Sem `appRoutes`, a story é renderizada em qualquer caminho.
+ * - `loginAs: 'ana' | 'bruno'` (com `appRoutes`): sessão real, com token.
  */
 export const withRouter: Decorator = (Story, ctx) => (
   <StoryRouter
@@ -35,6 +38,7 @@ export const withRouter: Decorator = (Story, ctx) => (
     appRoutes={ctx.parameters.appRoutes === true}
     session={(ctx.parameters.session as RouterSession | undefined) ?? ANONYMOUS_SESSION}
     queryClient={getStoryQueryClient(ctx.loaded)}
+    auth={getStoryAuth(ctx.loaded)}
   />
 );
 
@@ -50,13 +54,18 @@ function createStoryRouter(
   appRoutes: boolean,
   queryClient: QueryClient,
   session: RouterSession,
+  auth: AuthResponse | undefined,
 ): { router: AnyRouter; session: SessionRuntime | null } {
   const history = createMemoryHistory({ initialEntries: [initialPath] });
   if (appRoutes) {
     const router: AppRouter = createAppRouter(queryClient, { history, session });
     return {
       router,
-      session: createSessionRuntime({ queryClient, router, initialSession: session }),
+      session: createSessionRuntime(
+        auth
+          ? { queryClient, router, initialAuth: auth }
+          : { queryClient, router, initialSession: session },
+      ),
     };
   }
   const rootRoute = createRootRoute({ component: CurrentStory });
@@ -80,11 +89,19 @@ interface StoryRouterProps {
   appRoutes: boolean;
   session: RouterSession;
   queryClient: QueryClient;
+  auth: AuthResponse | undefined;
 }
 
-function StoryRouter({ Story, initialPath, appRoutes, session, queryClient }: StoryRouterProps) {
+function StoryRouter({
+  Story,
+  initialPath,
+  appRoutes,
+  session,
+  queryClient,
+  auth,
+}: StoryRouterProps) {
   const [{ router, session: runtime }] = useState(() =>
-    createStoryRouter(initialPath, appRoutes, queryClient, session),
+    createStoryRouter(initialPath, appRoutes, queryClient, session, auth),
   );
 
   const content = <RouterProvider router={router} />;

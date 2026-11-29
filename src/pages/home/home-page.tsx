@@ -27,6 +27,7 @@ import {
   WIDE_QUERY,
   type CatalogFacade,
 } from '@/facades/catalog';
+import { useFavoritesFacade } from '@/facades/favorites';
 import { formatEth } from '@/lib/eth';
 import { REDUCED_MOTION_QUERY, matchesMedia, useMediaQuery } from '@/lib/use-media-query';
 
@@ -88,6 +89,7 @@ function resultsSummary(catalog: CatalogFacade): string | null {
 export function HomePage() {
   const catalog = useCatalogFacade();
   const featured = useFeaturedFacade();
+  const favorites = useFavoritesFacade();
   const navigate = useNavigate();
   const wide = useMediaQuery(WIDE_QUERY);
 
@@ -201,6 +203,9 @@ export function HomePage() {
                     <NftCard
                       nft={nft}
                       variant={wide ? 'default' : 'mobile'}
+                      isFavorite={favorites.isFavorite(nft.id)}
+                      favoritePending={favorites.pendingIds.has(nft.id)}
+                      onFavorite={(item) => void favorites.toggle(item.id, item.name, item)}
                       // Carrinho chega na SPEC-13: até lá, leva ao detalhe para escolher a edição.
                       onAddToCart={openDetail}
                     />

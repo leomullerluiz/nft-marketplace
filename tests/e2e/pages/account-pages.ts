@@ -27,4 +27,12 @@ export class FavoritesPage extends AccountPage {
   goto() {
     return this.page.goto('/favoritos');
   }
+
+  list(): Locator {
+    return this.page.getByRole('list', { name: 'NFTs favoritados' });
+  }
+
+  emptyState(): Locator {
+    return this.page.getByText('Você ainda não favoritou nenhum NFT');
+  }
 }

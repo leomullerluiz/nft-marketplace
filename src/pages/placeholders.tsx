@@ -51,7 +51,3 @@ export function ProfilePage() {
 export function WalletsPage() {
   return <PlaceholderPage title="Carteiras" spec="SPEC-15" />;
 }
-
-export function FavoritesPage() {
-  return <PlaceholderPage title="Lista de interesse" spec="SPEC-12" />;
-}

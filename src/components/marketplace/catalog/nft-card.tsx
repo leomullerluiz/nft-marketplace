@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Expand, Heart, ShoppingBag } from 'lucide-react';
+import { Expand, ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Skeleton } from '@/components/ui/skeleton';
 import { NETWORK_LABELS, type NftSummary } from '@/contracts';
 import { cn } from '@/lib/utils';
+import { FavoriteButton } from './favorite-button';
 import { PriceTag } from './price-tag';
 
 export type NftCardVariant = 'default' | 'mobile' | 'compact';
@@ -18,6 +19,8 @@ export interface NftCardProps {
   isFavorite?: boolean;
   /** Sem callback, o botão de favoritar não aparece. */
   onFavorite?: (nft: NftSummary) => void;
+  /** Favoritar em andamento (`aria-busy`). */
+  favoritePending?: boolean;
   onAddToCart?: (nft: NftSummary) => void;
   headingLevel?: 'h2' | 'h3';
   className?: string;
@@ -36,6 +39,7 @@ export function NftCard({
   variant = 'default',
   isFavorite = false,
   onFavorite,
+  favoritePending = false,
   onAddToCart,
   headingLevel: Heading = 'h3',
   className,
@@ -45,17 +49,13 @@ export function NftCard({
   const mobile = variant === 'mobile';
 
   const favoriteButton = onFavorite && (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      className={cn(actionClasses, isFavorite && 'text-coral')}
-      aria-label={`Favoritar ${nft.name}`}
-      aria-pressed={isFavorite}
-      onClick={() => onFavorite(nft)}
-    >
-      <Heart className={cn(isFavorite && 'fill-current')} />
-    </Button>
+    <FavoriteButton
+      nftName={nft.name}
+      pressed={isFavorite}
+      pending={favoritePending}
+      onToggle={() => onFavorite(nft)}
+      className="size-9"
+    />
   );
 
   return (
@@ -82,9 +82,11 @@ export function NftCard({
             {nft.badge}
           </Badge>
         )}
-        {mobile && favoriteButton && <div className="absolute right-2 top-2">{favoriteButton}</div>}
+        {(mobile || compact) && favoriteButton && (
+          <div className="absolute right-2 top-2 z-10">{favoriteButton}</div>
+        )}
         {!mobile && !compact && (
-          <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+          <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-2 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
             {onAddToCart && (
               <Button
                 type="button"

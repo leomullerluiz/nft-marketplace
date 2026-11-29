@@ -37,7 +37,7 @@ describe('NftCard', () => {
     await user.keyboard('{Enter}');
     expect(onAddToCart).toHaveBeenCalledWith(NFT);
     await user.tab();
-    const favorite = screen.getByRole('button', { name: 'Favoritar Neon Vessel #552' });
+    const favorite = screen.getByRole('button', { name: 'Remover Neon Vessel #552 dos favoritos' });
     expect(favorite).toHaveFocus();
     expect(favorite).toHaveAttribute('aria-pressed', 'true');
     // O contêiner das ações aparece com focus-within (não só no hover).

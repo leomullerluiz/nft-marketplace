@@ -84,3 +84,16 @@ useMutation({
 - [ ] Atualização otimista com rollback comprovada por teste unitário e E2E.
 - [ ] Persistência por usuário após refresh.
 - [ ] Botões com `aria-pressed` e anúncios acessíveis.
+
+## Notas de implementação (28/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Onde fica a lógica | `FavoritesSync` (um por `QueryClient`) faz o otimista, a fila por NFT e o rollback; `useFavoritesFacade` é a interface das telas | Card do catálogo, painel e carrossel do detalhe e a lista veem o mesmo estado e a mesma fila, mesmo em componentes diferentes |
+| Fila por NFT | Uma requisição por vez; cliques durante ela só mudam o estado desejado; ao terminar, envia o último. O "inverter" é calculado depois de cancelar buscas em andamento | O último clique vence, inclusive com cliques no mesmo ciclo de eventos |
+| Rollback | Volta ao cache de antes da sequência de cliques; toast com "Tentar novamente" reenvia o estado desejado | Comprovado no unitário e no E2E (`favorites-fail`) |
+| Visitante | Intenção em `sessionStorage['kurio:pending-favorite']` (expira em 10 min) + `?auth=entrar&redirect=<tela>`; `useApplyPendingFavorite` no `AppShell` aplica ao entrar | Funciona em qualquer tela de volta; um clique esquecido não vira favorito muito depois |
+| Nome do botão | Ícone: "Favoritar X" / "Remover X dos favoritos" + `aria-pressed`; com texto: "Favoritar" / "Favoritado" | Como pede a spec; o texto visível também muda (não só cor) |
+| Card | Coração no canto também no `compact` (carrossel); contêineres de ação com `z-10` | Com opacidade 0 (antes do hover) o link do card cobria os botões (achado no E2E) |
+| Lista `/favoritos` | Cards com `h2` (sob o `h1` da página); vazio com "Explorar catálogo" | Ordem de títulos (axe) |
+| Storybook | `parameters.loginAs: 'ana' \| 'bruno'` faz login real na API simulada antes da story | Páginas privadas com sessão de verdade (token) |

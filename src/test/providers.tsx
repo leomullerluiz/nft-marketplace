@@ -14,14 +14,18 @@ import {
   type AnyRouter,
 } from '@tanstack/react-router';
 import { createContext, useContext, type ReactNode } from 'react';
+import type { User } from '@/contracts';
 import { configureSessionBridge } from '@/services/http';
 import { createTestQueryClient } from './query-client';
 
 export interface ProviderOptions {
   /** Caminho inicial do router em memória (default `/`). */
   route?: string;
-  /** Simula usuário autenticado: o token vai nas requisições. */
-  session?: { token: string };
+  /**
+   * Simula usuário autenticado: o token vai nas requisições e, com `user`, a
+   * sessão fica no contexto do router (facades que dependem do usuário).
+   */
+  session?: { token: string; user?: User };
   queryClient?: QueryClient;
 }
 
@@ -53,7 +57,12 @@ export async function createTestProviders(options: ProviderOptions = {}): Promis
   const router = createRouter({
     routeTree: rootRoute.addChildren([anyPath]),
     history: createMemoryHistory({ initialEntries: [options.route ?? '/'] }),
-    context: { queryClient },
+    context: {
+      queryClient,
+      session: options.session?.user
+        ? { status: 'authenticated' as const, user: options.session.user }
+        : { status: 'anonymous' as const, user: null },
+    },
   });
   await router.load();
 

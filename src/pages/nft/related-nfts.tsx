@@ -15,10 +15,20 @@ interface RelatedNftsProps {
   collectionName: string;
   items: NftSummary[];
   isLoading: boolean;
+  isFavorite?: (nftId: string) => boolean;
+  pendingIds?: ReadonlySet<string>;
+  onFavorite?: (nft: NftSummary) => void;
 }
 
 /** "Mais desta coleção": carrossel com setas e indicadores (botões). */
-export function RelatedNfts({ collectionName, items, isLoading }: RelatedNftsProps) {
+export function RelatedNfts({
+  collectionName,
+  items,
+  isLoading,
+  isFavorite,
+  pendingIds,
+  onFavorite,
+}: RelatedNftsProps) {
   const [api, setApi] = useState<CarouselApi>();
   const [snaps, setSnaps] = useState<number[]>([]);
   const [selected, setSelected] = useState(0);
@@ -64,7 +74,13 @@ export function RelatedNfts({ collectionName, items, isLoading }: RelatedNftsPro
                 aria-label={`${index + 1} de ${items.length}`}
                 className="basis-1/2 sm:basis-1/3 lg:basis-1/5"
               >
-                <NftCard nft={nft} variant="compact" />
+                <NftCard
+                  nft={nft}
+                  variant="compact"
+                  isFavorite={isFavorite?.(nft.id)}
+                  favoritePending={pendingIds?.has(nft.id)}
+                  onFavorite={onFavorite}
+                />
               </CarouselItem>
             ))}
           </CarouselContent>

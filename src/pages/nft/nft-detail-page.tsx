@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { PageContainer } from '@/components/layout/basics';
 import { MobileTopBar } from '@/components/layout/mobile-top-bar';
 import { ErrorState } from '@/components/marketplace/shared/states';
+import { FavoriteButton } from '@/components/marketplace/catalog';
 import {
   NftDetailSkeleton,
   NftDetailsTabs,
@@ -17,6 +18,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { WIDE_QUERY } from '@/facades/catalog';
+import { useFavoritesFacade } from '@/facades/favorites';
 import { useNftDetailFacade, useRelatedNfts } from '@/facades/nft';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { RelatedNfts } from './related-nfts';
@@ -26,6 +28,7 @@ export function NftDetailPage({ nftId }: { nftId: string }) {
   const detail = useNftDetailFacade(nftId);
   const nft = detail.data;
   const related = useRelatedNfts(nft);
+  const favorites = useFavoritesFacade();
   const wide = useMediaQuery(WIDE_QUERY);
 
   if (!nft) {
@@ -56,6 +59,9 @@ export function NftDetailPage({ nftId }: { nftId: string }) {
       pendingAction={detail.pendingAction}
       onBuy={() => void detail.buyNow()}
       onAddToCart={() => void detail.addToCart()}
+      isFavorite={favorites.isFavorite(nft.id)}
+      favoritePending={favorites.pendingIds.has(nft.id)}
+      onFavorite={() => void favorites.toggle(nft.id, nft.name, nft)}
       shareUrl={`${window.location.origin}/nft/${nft.id}`}
     />
   );
@@ -66,6 +72,9 @@ export function NftDetailPage({ nftId }: { nftId: string }) {
         collectionName={nft.collection.name}
         items={related.items}
         isLoading={related.isLoading}
+        isFavorite={favorites.isFavorite}
+        pendingIds={favorites.pendingIds}
+        onFavorite={(item) => void favorites.toggle(item.id, item.name, item)}
       />
     </>
   );
@@ -75,7 +84,19 @@ export function NftDetailPage({ nftId }: { nftId: string }) {
       // Espaço para a barra fixa de compra (não cobre conteúdo).
       <div className="pb-36">
         <div className="relative">
-          <MobileTopBar title="Detalhes" className="absolute inset-x-0 top-0 z-10" />
+          <MobileTopBar
+            title="Detalhes"
+            className="absolute inset-x-0 top-0 z-10"
+            action={
+              <FavoriteButton
+                nftName={nft.name}
+                pressed={favorites.isFavorite(nft.id)}
+                pending={favorites.pendingIds.has(nft.id)}
+                onToggle={() => void favorites.toggle(nft.id, nft.name, nft)}
+                className="size-11"
+              />
+            }
+          />
           <NftGallery images={nft.gallery} name={nft.name} variant="mobile" />
         </div>
         {panel}
