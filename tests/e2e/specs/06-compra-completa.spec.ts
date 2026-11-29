@@ -21,7 +21,12 @@ test('compra completa até o recibo confirmado', async ({ page, mocks, isMobile 
   await detail.addToCartButton().filter({ visible: true }).click();
   // O item chegou ao carrinho de visitante (no mobile, o detalhe não mostra o link do carrinho).
   await expect
-    .poll(async () => (await mocks.state()).carts.some((entry) => entry.lines.length === 1))
+    .poll(async () =>
+      // Carrinho de visitante (o do bruno, nas fixtures, também tem 1 linha).
+      (await mocks.state()).carts.some(
+        (entry) => entry.owner.startsWith('guest:') && entry.lines.length === 1,
+      ),
+    )
     .toBe(true);
 
   const cart = new CartPage(page);

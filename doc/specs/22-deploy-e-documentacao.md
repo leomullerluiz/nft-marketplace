@@ -64,3 +64,17 @@ Seções obrigatórias:
 - [ ] URL pública funcionando com mocks e tempo real; refresh/acesso direto ok.
 - [ ] README e ARCHITECTURE.md completos; `docs/contracts.md` e `docs/events.md`.
 - [ ] Execução a partir de checkout limpo sem serviços privados (validar em uma pasta nova: `git clone` → `npm ci` → `npm run test:unit` → `npm run test:e2e`).
+
+## Notas de implementação (29/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| README | Reescrito: links, **login e senha de teste** logo no início, setup, variáveis, comandos, telas, cenários (console, URL, painel, env) e reset, 18 fluxos de falha passo a passo, estrutura e Facade, deploy | Seções obrigatórias |
+| ARCHITECTURE.md | 11 seções, consolidando as specs: camadas e fronteiras, contratos, sessão, carrinho e cotação, cache, tempo real (com as limitações dos mocks), pedidos, mocks, testes, decisões de UX e desvios do Figma (SPEC-02, 17, 19 e os pontos em aberto do descritivo), limitações e próximos passos | Inclui os desvios que as specs 17, 19 e 21 deixaram para cá |
+| `docs/contracts.md` | Escrito à mão a partir dos handlers e schemas (35 endpoints + API de controle), conferido contra o código; teste `src/mocks/handlers/contracts-doc.test.ts` falha se um endpoint dos handlers não estiver documentado | A spec aceita documento manual com teste de cobertura; os schemas têm `refine`/`transform` que o `zod-to-json-schema` não representa bem |
+| `docs/events.md` | Envelope, `nft.updated`, `order.updated`, efeitos no app, garantias e não-garantias, controle | Como na spec |
+| Storybook no deploy | `npm run build:deploy` = `build:demo` + Storybook em `dist/storybook`; `vercel.json` usa esse comando e exclui `storybook/` do rewrite SPA | Mesmo domínio: o Storybook usa o `mockServiceWorker.js` da raiz |
+| Checklist pós-deploy | `00-smoke.spec.ts` com `@smoke`: Início, 404 com refresh, acesso direto e refresh em detalhe e carrinho, pagamento pedindo login, evento de preço pelo socket, compra completa até o recibo, login de teste e Storybook (só com `BASE_URL`) | Rodou contra o build de deploy servido localmente (`BASE_URL`): 7 de 7 |
+| Checkout limpo | `git clone` em pasta nova (com as alterações desta spec aplicadas) → `npm ci` → `test:unit` (1.104) → `test:e2e` (201; 2 pulados: Storybook só no deploy) | Critério de entrega |
+| Correção encontrada | E2E 06 no mobile: a checagem "algum carrinho com 1 linha" passava pelo carrinho do bruno (fixture) antes de o item do visitante chegar | Agora confere o carrinho de visitante |
+| Deploy público | **Pendente**: o repositório não está ligado à Vercel (sem deploys no GitHub) e publicar exige a conta do projeto. Passos no README (importar o repositório; nenhuma variável obrigatória; rodar o `@smoke` com `BASE_URL`) | Ação do dono da conta |
