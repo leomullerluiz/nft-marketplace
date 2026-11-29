@@ -37,7 +37,9 @@ export class CartPage extends AppPage {
     await expect(
       this.summary()
         .locator('dt', { hasText: /^Total$/ })
-        .locator('xpath=following-sibling::dd'),
+        .locator('xpath=following-sibling::dd')
+        // Parte visível ("1.206 ETH"); a falada ("1,206 ETH") fica para leitores de tela.
+        .locator('[aria-hidden="true"]'),
     ).toHaveText(value);
   }
 
@@ -46,6 +48,7 @@ export class CartPage extends AppPage {
       (await this.summary()
         .locator('dt', { hasText: 'Desconto do lançamento' })
         .locator('xpath=following-sibling::dd')
+        .locator('[aria-hidden="true"]')
         .textContent()) ?? ''
     );
   }

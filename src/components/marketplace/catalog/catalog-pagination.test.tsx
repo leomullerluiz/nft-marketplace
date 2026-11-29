@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { expectNoA11yViolations } from '@/test/a11y';
 import { CatalogPagination } from './catalog-pagination';
 import { pageItems } from './page-items';
 
@@ -34,5 +35,14 @@ describe('CatalogPagination', () => {
     expect(screen.getByRole('button', { name: 'Página anterior' })).toBeDisabled();
     rerender(<CatalogPagination page={1} totalPages={1} onPageChange={vi.fn()} />);
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+});
+
+describe('CatalogPagination: acessibilidade', () => {
+  it('sem violações do axe', async () => {
+    const { container } = render(
+      <CatalogPagination page={2} totalPages={7} onPageChange={vi.fn()} />,
+    );
+    await expectNoA11yViolations(container);
   });
 });

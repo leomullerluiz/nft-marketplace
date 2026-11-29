@@ -1,5 +1,5 @@
 import { useId, type FormEvent } from 'react';
-import { useWatch, type UseFormReturn } from 'react-hook-form';
+import { useFormState, useWatch, type UseFormReturn } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -31,11 +31,59 @@ import { EnsInput } from '../account/ens-input';
 
 export const NOTE_MAX = 280;
 
+type FormApi = UseFormReturn<CollectorFormValues, unknown, CollectorFormOutput>;
+
+const FIELD_LABELS: Record<keyof CollectorFormValues, string> = {
+  displayName: 'Nome de exibição',
+  username: 'Nome de usuário',
+  email: 'E-mail',
+  ensName: 'Nome ENS',
+  referralCode: 'Código de indicação',
+  note: 'Observação do colecionador',
+};
+
+/**
+ * Formulário longo: depois de tentar enviar, o topo lista o que corrigir; cada
+ * item leva ao campo (SPEC-19). O foco já vai sozinho para o primeiro erro.
+ */
+function ErrorSummary({ form }: { form: FormApi }) {
+  const { errors, isSubmitted } = useFormState({ control: form.control });
+  const fields = (Object.keys(FIELD_LABELS) as (keyof CollectorFormValues)[]).filter(
+    (name) => errors[name],
+  );
+  if (!isSubmitted || fields.length === 0) return null;
+  return (
+    <div
+      role="alert"
+      className="grid gap-2 rounded-md border border-destructive bg-destructive/10 px-4 py-3 text-body lg:col-span-2"
+    >
+      <p className="font-bold">
+        {fields.length === 1 ? 'Corrija 1 campo' : `Corrija ${fields.length} campos`} para
+        continuar:
+      </p>
+      <ul className="grid gap-1">
+        {fields.map((name) => (
+          <li key={name}>
+            <Button
+              type="button"
+              variant="link"
+              className="h-auto whitespace-normal p-0 text-left text-destructive-text"
+              onClick={() => form.setFocus(name)}
+            >
+              {FIELD_LABELS[name]}: {errors[name]?.message}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 type TextField = 'displayName' | 'username' | 'email' | 'referralCode';
 
 export interface CheckoutCollectorFormProps {
   /** Formulário da facade do pagamento (validação e rascunho ficam lá). */
-  form: UseFormReturn<CollectorFormValues, unknown, CollectorFormOutput>;
+  form: FormApi;
   onSubmit: () => void;
   network: Network;
   networks: readonly Network[];
@@ -111,6 +159,7 @@ export function CheckoutCollectorForm({
         aria-label="Perfil do colecionador"
         className={cn('grid gap-6 lg:grid-cols-2', className)}
       >
+        <ErrorSummary form={form} />
         {text('displayName', 'Nome de exibição', { autoComplete: 'name' })}
         {text('username', 'Nome de usuário', {
           autoComplete: 'username',

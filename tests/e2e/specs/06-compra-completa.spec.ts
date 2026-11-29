@@ -3,8 +3,12 @@
  * pagamento → revisão → pedido pendente → confirmado pela simulação. O recibo
  * repete a cotação, é um snapshot e o carrinho perde só o que foi comprado.
  */
+import type { Locator } from '@playwright/test';
 import { expect, test } from '../fixtures/test';
 import { AuthPage, CartPage, CheckoutPage, HomePage, NftDetailPage, OrderPage } from '../pages';
+
+/** Valor como aparece na tela (a versão falada, com vírgula, é só para leitores de tela). */
+const visible = (amount: Locator) => amount.locator('[aria-hidden="true"]');
 
 test('compra completa até o recibo confirmado @desktop', async ({ page, mocks }) => {
   await page.clock.install();
@@ -30,11 +34,10 @@ test('compra completa até o recibo confirmado @desktop', async ({ page, mocks }
   const review = await checkout.openReview();
   const reviewed = {
     line: await review.getByRole('list', { name: 'Itens do pedido' }).innerText(),
-    fee: await review.locator('dt', { hasText: 'Taxa de rede' }).locator('+ dd').innerText(),
-    total: await review
-      .locator('dt', { hasText: /^Total$/ })
-      .locator('+ dd')
-      .innerText(),
+    fee: await visible(
+      review.locator('dt', { hasText: 'Taxa de rede' }).locator('+ dd'),
+    ).innerText(),
+    total: await visible(review.locator('dt', { hasText: /^Total$/ }).locator('+ dd')).innerText(),
   };
   expect(reviewed.total).toBe('1.206 ETH');
   await checkout.confirmButton().click();
@@ -50,14 +53,16 @@ test('compra completa até o recibo confirmado @desktop', async ({ page, mocks }
   await expect(page.getByRole('dialog', { name: /^Pedido KUR-\d+ confirmado$/ })).toBeVisible();
   await expect(receipt.getByRole('table')).toContainText('Emerald Ape #042 (x 1)');
   await expect(receipt.getByRole('table')).toContainText('1/50');
-  await expect(receipt.locator('dt', { hasText: 'Taxa de rede' }).locator('+ dd')).toHaveText(
-    reviewed.fee,
-  );
   await expect(
-    receipt
-      .locator('dt', { hasText: /^Total$/ })
-      .locator('+ dd')
-      .last(),
+    visible(receipt.locator('dt', { hasText: 'Taxa de rede' }).locator('+ dd')),
+  ).toHaveText(reviewed.fee);
+  await expect(
+    visible(
+      receipt
+        .locator('dt', { hasText: /^Total$/ })
+        .locator('+ dd')
+        .last(),
+    ),
   ).toHaveText(reviewed.total);
 
   // Carrinho sem os itens comprados (no banco; na tela, ao final).
@@ -70,11 +75,14 @@ test('compra completa até o recibo confirmado @desktop', async ({ page, mocks }
   const again = await order.expectConfirmed();
   await mocks.updateNft('emerald-ape-042', { price: '9.99' });
   await page.reload();
+  const reloaded = await order.expectConfirmed();
   await expect(
-    (await order.expectConfirmed())
-      .locator('dt', { hasText: /^Total$/ })
-      .locator('+ dd')
-      .last(),
+    visible(
+      reloaded
+        .locator('dt', { hasText: /^Total$/ })
+        .locator('+ dd')
+        .last(),
+    ),
   ).toHaveText(reviewed.total);
   await expect(again).not.toContainText('9.99');
 

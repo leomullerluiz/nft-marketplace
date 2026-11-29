@@ -20,6 +20,15 @@ export function OrderStatusPage({ orderId }: { orderId: string }) {
   const [receiptOpen, setReceiptOpen] = useState(true);
   const [txOpen, setTxOpen] = useState(false);
   const data = order.data;
+  // Dentro do diálogo do recibo quando ele está aberto (diálogos aninhados: Esc fecha o de cima).
+  const txDialog = data?.txHash && (
+    <SimulatedTxDialog
+      open={txOpen}
+      onOpenChange={setTxOpen}
+      txHash={data.txHash}
+      network={data.network}
+    />
+  );
 
   const receipt = data && (
     <TransactionReceipt
@@ -66,6 +75,7 @@ export function OrderStatusPage({ orderId }: { orderId: string }) {
             <DialogTitle className="sr-only">Pedido {data.number} confirmado</DialogTitle>
             <DialogDescription className="sr-only">Recibo da compra</DialogDescription>
             {receipt}
+            {txDialog}
           </DialogContent>
         </Dialog>
       </div>
@@ -83,14 +93,7 @@ export function OrderStatusPage({ orderId }: { orderId: string }) {
         </h1>
         {content}
       </PageContainer>
-      {data?.txHash && (
-        <SimulatedTxDialog
-          open={txOpen}
-          onOpenChange={setTxOpen}
-          txHash={data.txHash}
-          network={data.network}
-        />
-      )}
+      {!(data?.status === 'confirmed' && wide) && txDialog}
     </>
   );
 }

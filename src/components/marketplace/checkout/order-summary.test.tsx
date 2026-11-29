@@ -42,11 +42,16 @@ describe('OrderSummary', () => {
       <OrderSummary quote={QUOTE} promo={promo} ctaTo="/checkout/pagamento" />,
     );
     const total = screen.getByText('Total').closest('div')!;
-    expect(within(total).getByText('26.846 ETH')).toHaveAttribute(
+    expect(within(total).getByText('26.846 ETH').closest('[title]')).toHaveAttribute(
       'title',
       '26.846000000000000001 ETH',
     );
-    expect(screen.getByText('0.016 ETH')).toHaveAttribute('title', '0.016000000000000001 ETH');
+    expect(screen.getByText('0.016 ETH').closest('[title]')).toHaveAttribute(
+      'title',
+      '0.016000000000000001 ETH',
+    );
+    // Leitores de tela: vírgula decimal.
+    expect(within(total).getByText('26,846 ETH')).toHaveClass('sr-only');
     expect(screen.getByText('Taxa estimada · Ethereum')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Conectar e finalizar' })).toHaveAttribute(
       'href',

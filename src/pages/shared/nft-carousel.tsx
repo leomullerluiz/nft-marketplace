@@ -89,7 +89,7 @@ export function NftCarousel({
           {snaps.length > 1 && (
             <div className="mt-4 flex items-center justify-center gap-3">
               <CarouselPrevious className="static translate-y-0" />
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 max-md:gap-0">
                 {snaps.map((_, index) => (
                   <button
                     key={index}
@@ -97,7 +97,7 @@ export function NftCarousel({
                     aria-label={`Ir para o grupo ${index + 1} de ${snaps.length}`}
                     aria-current={index === selected ? 'true' : undefined}
                     onClick={() => api?.scrollTo(index)}
-                    className="flex size-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex size-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:size-11"
                   >
                     <span
                       aria-hidden="true"

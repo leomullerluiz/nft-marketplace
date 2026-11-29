@@ -91,6 +91,11 @@ describe('CheckoutPage', () => {
     expect(screen.getByLabelText(/^Nome de exibição/)).toHaveAccessibleDescription(
       /ao menos 2 caracteres/,
     );
+    // Resumo de erros no topo do formulário, com atalho para o campo.
+    const summary = screen.getByText(/Corrija 1 campo/).closest('[role="alert"]') as HTMLElement;
+    await user.click(screen.getByLabelText(/^E-mail/));
+    await user.click(within(summary).getByRole('button', { name: /^Nome de exibição:/ }));
+    expect(screen.getByLabelText(/^Nome de exibição/)).toHaveFocus();
   });
 
   it('wallet-refused: conexão recusada e nova tentativa', async () => {

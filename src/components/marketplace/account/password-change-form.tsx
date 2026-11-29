@@ -35,7 +35,9 @@ const EMPTY: ChangePasswordForm = { currentPassword: '', newPassword: '', confir
 export function PasswordChangeForm({ onSubmit, pending = false }: PasswordChangeFormProps) {
   const form = useForm<ChangePasswordForm>({
     resolver: zodResolver(ChangePasswordFormSchema),
-    mode: 'onTouched',
+    // Valida no envio e revalida a cada tecla: erro ao sair do campo empurrava o botão e o clique se perdia.
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
     defaultValues: EMPTY,
   });
   const newPassword = useWatch({ control: form.control, name: 'newPassword' }) ?? '';

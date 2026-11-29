@@ -4,8 +4,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TableCell, TableRow } from '@/components/ui/table';
 import type { CartItem } from '@/contracts';
-import { formatEth, type EthString } from '@/lib/eth';
+import { type EthString } from '@/lib/eth';
 import { cn } from '@/lib/utils';
+import { EthAmount } from '../shared/eth-amount';
 import { PriceTag } from '../catalog/price-tag';
 import { QuantityStepper } from '../product/quantity-stepper';
 
@@ -134,13 +135,14 @@ export function CartItemRow({
       aria-busy={updating || undefined}
       className={cn('font-bold tabular-nums', updating && 'skeleton rounded-sm')}
     >
-      {lineTotal ? formatEth(lineTotal) : '—'}
+      {lineTotal ? <EthAmount value={lineTotal} /> : '—'}
     </span>
   );
 
   if (variant === 'card') {
     return (
       <article
+        data-cart-item={item.id}
         aria-label={item.nft.name}
         className={cn(
           'relative grid gap-3 rounded-lg border border-border bg-card p-3',
@@ -169,7 +171,7 @@ export function CartItemRow({
   }
 
   return (
-    <TableRow className={cn(removing && 'opacity-60')}>
+    <TableRow data-cart-item={item.id} className={cn(removing && 'opacity-60')}>
       <TableCell>
         <div className="flex items-center gap-3">
           {art}

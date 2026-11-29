@@ -40,13 +40,19 @@ describe('SignUpForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('valida ao sair do campo', async () => {
+  it('valida no envio (não ao sair do campo) e depois revalida a cada tecla', async () => {
     const { user } = setup();
     await user.type(field('Nome de usuário'), 'Ana Maiúscula');
     await user.tab();
+    // Sair do campo não mostra erro: a mensagem empurrava o botão e o clique se perdia.
+    expect(field('Nome de usuário')).not.toHaveAttribute('aria-invalid', 'true');
+    await user.click(screen.getByRole('button', { name: 'Criar conta' }));
     expect(field('Nome de usuário')).toHaveAccessibleDescription(
       expect.stringContaining('Use apenas letras minúsculas, números e _'),
     );
+    await user.clear(field('Nome de usuário'));
+    await user.type(field('Nome de usuário'), 'ana_ok');
+    expect(field('Nome de usuário')).not.toHaveAttribute('aria-invalid', 'true');
   });
 
   it('senhas diferentes', async () => {

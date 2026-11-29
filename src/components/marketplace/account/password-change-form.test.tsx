@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ChangePasswordInput } from '@/contracts';
 import { PasswordChangeForm } from './password-change-form';
 import type { AccountSubmitResult } from './types';
+import { expectNoA11yViolations } from '@/test/a11y';
 
 type Submit = (values: ChangePasswordInput) => Promise<AccountSubmitResult>;
 const field = (name: string) =>
@@ -61,5 +62,15 @@ describe('PasswordChangeForm', () => {
     await waitFor(() => expect(field('Senha atual')).toHaveValue(''));
     expect(field('Nova senha')).toHaveValue('');
     expect(field('Confirmar nova senha')).toHaveValue('');
+  });
+});
+
+describe('PasswordChangeForm: acessibilidade', () => {
+  it('sem violações do axe, vazio e com erros', async () => {
+    const { container } = render(<PasswordChangeForm onSubmit={vi.fn()} />);
+    await expectNoA11yViolations(container);
+    await userEvent.click(screen.getByRole('button', { name: 'Alterar senha' }));
+    await waitFor(() => expect(container.querySelector('[aria-invalid="true"]')).not.toBeNull());
+    await expectNoA11yViolations(container);
   });
 });

@@ -25,9 +25,11 @@ import {
 } from '@/components/ui/drawer';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Quote } from '@/contracts';
-import { formatEth, isZero, type EthString } from '@/lib/eth';
 import { formatCountdown } from '@/lib/format';
+import { speakNumbers } from '@/lib/eth';
+import { useReturnFocus } from '@/lib/use-return-focus';
 import { cn } from '@/lib/utils';
+import { EthAmount } from '../shared/eth-amount';
 
 /** Mudança já em texto (a página traduz o diff da facade). */
 export interface ReviewChangeItem {
@@ -74,14 +76,7 @@ export interface OrderReviewDialogProps {
 
 const CHANGE_ICONS = { up: ArrowUp, down: ArrowDown, blocked: AlertCircle, info: Info } as const;
 
-function Amount({ value, negative = false }: { value: EthString; negative?: boolean }) {
-  return (
-    <span className="whitespace-nowrap tabular-nums">
-      {negative && !isZero(value) ? '− ' : ''}
-      {formatEth(value)}
-    </span>
-  );
-}
+const Amount = EthAmount;
 
 function Row({
   label,
@@ -150,11 +145,13 @@ function Changes({
                 {change.text}
                 {change.before && change.after && (
                   <span className="block tabular-nums text-muted-foreground">
-                    <span className="sr-only">De </span>
-                    {change.before}
-                    <span aria-hidden="true"> → </span>
-                    <span className="sr-only"> para </span>
-                    <span className="font-bold text-foreground">{change.after}</span>
+                    <span aria-hidden="true">
+                      {change.before} →{' '}
+                      <span className="font-bold text-foreground">{change.after}</span>
+                    </span>
+                    <span className="sr-only">
+                      De {speakNumbers(change.before)} para {speakNumbers(change.after)}
+                    </span>
                   </span>
                 )}
               </span>
@@ -359,13 +356,15 @@ export function OrderReviewDialog({
     if (!next && props.submitting) return;
     onOpenChange(next);
   };
+  // Aberta por estado (sem `DialogTrigger`): o foco volta para quem abriu.
+  const focusReturn = useReturnFocus();
   const body = <Body {...props} onBack={() => change(false)} />;
   const description = 'Confira os valores antes de confirmar a compra.';
 
   if (variant === 'drawer') {
     return (
       <Drawer open={open} onOpenChange={change} shouldScaleBackground={false}>
-        <DrawerContent className="max-h-[92dvh]">
+        <DrawerContent className="max-h-[92dvh]" {...focusReturn}>
           <DrawerHeader className="text-left">
             <DrawerTitle>Revisar pedido</DrawerTitle>
             <DrawerDescription>{description}</DrawerDescription>
@@ -379,7 +378,7 @@ export function OrderReviewDialog({
   }
   return (
     <Dialog open={open} onOpenChange={change}>
-      <DialogContent className="max-h-[90dvh] max-w-xl overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] max-w-xl overflow-y-auto" {...focusReturn}>
         <DialogHeader>
           <DialogTitle>Revisar pedido</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

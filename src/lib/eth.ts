@@ -162,3 +162,16 @@ export function isEthTruncated(value: EthString, maxDecimals = 6): boolean {
 export function formatEthFull(value: EthString): string {
   return `${normalizeEth(value)} ETH`;
 }
+
+/**
+ * Texto para leitura em voz (pt-BR): decimal com vírgula. Sem isso,
+ * "1.206 ETH" é lido como "mil duzentos e seis".
+ */
+export function speakNumbers(text: string): string {
+  return text.replace(/(\d)\.(\d)/g, '$1,$2');
+}
+
+/** Valor em ETH para leitores de tela ("1,19 ETH"; "menos de 0,000001 ETH"). */
+export function formatEthSpoken(value: EthString, options: FormatEthOptions = {}): string {
+  return speakNumbers(formatEth(value, options).replace(/^< /, 'menos de '));
+}

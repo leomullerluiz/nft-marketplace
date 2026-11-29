@@ -60,6 +60,15 @@ describe('CartPage', () => {
     const list = await screen.findByRole('list', { name: 'Itens do carrinho' });
     await user.click(within(list).getAllByRole('button', { name: 'Remover Emerald Ape #042' })[0]!);
     await waitFor(() => expect(within(list).getAllByRole('article')).toHaveLength(1));
+    // Foco vai para a linha que ficou (SPEC-19).
+    const remaining = within(list).getByRole('article');
+    await waitFor(() => expect(remaining).toContainElement(document.activeElement as HTMLElement));
+
+    await user.click(within(remaining).getByRole('button', { name: /^Remover / }));
+    // Sem linhas: foco no título do carrinho.
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Carrinho de NFTs' })).toHaveFocus(),
+    );
   });
 
   it('estoque insuficiente: alerta na linha e "Conectar e finalizar" bloqueado', async () => {

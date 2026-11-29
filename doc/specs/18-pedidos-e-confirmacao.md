@@ -122,3 +122,19 @@ interface CreateOrderFacade {
 - [ ] Nenhum cenário (clique repetido, timeout, refresh, reconexão) cria pedido duplicado — verificado pelo estado do mock.
 - [ ] Recibo é snapshot imutável.
 - [ ] Após confirmação, só itens/quantidades comprados saem do carrinho; em falha, nada sai.
+
+## Notas de implementação (29/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Pasta | `facades/order` virou `facades/orders` (nome da spec); `ensureOrderDetail` virou `loadOrder`, que devolve `ok`, `not-found` ou `forbidden` | A rota mostra a mensagem certa para 403 e 404 |
+| Timeout do pedido | `useCreateOrder` aplica o próprio timeout (`AbortController`, `VITE_HTTP_TIMEOUT_MS`) e o converte em `TIMEOUT` | Vale em qualquer adaptador HTTP e responde ao relógio falso dos testes (o XHR do MSW em Node ignora `timeout`; no navegador, `page.clock` controla) |
+| Tentativa | `localStorage['kurio:checkout-attempt:<userId>']` gravada **antes** do envio; hash canônico via `lib/canonical.ts` (o mesmo dos mocks, movido para `lib`) | Refresh no meio do envio recupera o mesmo pedido |
+| Erros | `TIMEOUT`/`NETWORK_ERROR`: retentativas 1s/2s/4s e depois `failed` com "Tentar novamente" (mesma chave). Erros definitivos descartam a tentativa (o próximo corpo terá chave nova); sessão expirada mantém a tentativa para depois do login | Nunca cria outra compra; nunca reenvia um corpo morto |
+| Rascunho | Sai na **confirmação** (não mais na criação, como na SPEC-17) | Após recusa, "Tentar novamente" volta ao pagamento com os dados preenchidos |
+| Efeitos de terminal | `finalizeOrder` (evento ou consulta REST): confirma → recarrega carrinho e apaga rascunho; ambos → apagam a tentativa; anúncio só se a pessoa acompanhou o pendente; deduplicado por `QueryClient` | O evento e a consulta de 5s podem ver a mesma mudança |
+| Eventos | `registerOrderEffects` no `RealtimeProvider`; versão menor/igual ou pedido já terminal são ignorados | Confirmado e recusado não regridem |
+| Recibo | `TransactionReceipt` lê só o `Order`; confirmado no desktop em `Dialog` (fechar → `/`), no mobile como página; "Ver no Etherscan" abre `SimulatedTxDialog` (hash, rede, bloco derivado do hash, status, aviso) | Como na spec, sem link quebrado |
+| Placeholders | `pages/placeholders.tsx` e `pages/shared/placeholder-page.tsx` removidos | Última tela provisória substituída |
+| Stories de página | `.storybook/helpers/orders.ts` grava pedidos com id fixo no banco simulado | A rota precisa do id antes de renderizar |
+| E2E timeout + refresh | O servidor simulado conta "1ª resposta" em memória: depois do refresh, o reenvio também fica sem resposta, estoura e a retentativa recupera o pedido (teste usa `page.clock`) | Comportamento correto do cliente; o teste confere 1 pedido no banco |

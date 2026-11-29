@@ -221,7 +221,10 @@ export function NftPurchasePanel(props: NftPurchasePanelProps) {
       <ShareLinks url={shareUrl} title={nft.name} />
 
       {mobile && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+        <div
+          data-fixed-bar="action"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur"
+        >
           <div className="mx-auto flex max-w-md items-end gap-3">
             <div className="grid shrink-0 gap-1">
               <div className="flex items-baseline justify-between gap-2">

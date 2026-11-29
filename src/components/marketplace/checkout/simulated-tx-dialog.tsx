@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { NETWORK_LABELS, type Network } from '@/contracts';
+import { useReturnFocus } from '@/lib/use-return-focus';
 
 export interface SimulatedTxDialogProps {
   open: boolean;
@@ -25,9 +26,10 @@ function simulatedBlock(txHash: string): number {
  * status, e avisa que não há registro em rede real (sem link quebrado).
  */
 export function SimulatedTxDialog({ open, onOpenChange, txHash, network }: SimulatedTxDialogProps) {
+  const focusReturn = useReturnFocus();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md" {...focusReturn}>
         <DialogHeader>
           <DialogTitle>Transação simulada</DialogTitle>
           <DialogDescription>Dados da transação desta compra de demonstração.</DialogDescription>

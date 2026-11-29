@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { announce } from '@/lib/announce';
-import { LiveRegion } from './live-region';
+import { ANNOUNCE_INTERVAL_MS, LiveRegion } from './live-region';
 import { Spinner } from './spinner';
 import { VisuallyHidden } from './visually-hidden';
 
@@ -27,14 +27,56 @@ describe('LiveRegion', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível confirmar o pedido');
   });
 
-  it('troca o nó a cada anúncio para repetir mensagens iguais', () => {
+  it('fila: mensagens saem em ordem, uma por vez', () => {
+    vi.useFakeTimers();
     render(<LiveRegion />);
-    act(() => announce('Carrinho atualizado'));
+    act(() => {
+      announce('Primeira');
+      announce('Segunda');
+      announce('Terceira');
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Primeira');
+    act(() => vi.advanceTimersByTime(ANNOUNCE_INTERVAL_MS));
+    expect(screen.getByRole('status')).toHaveTextContent('Segunda');
+    act(() => vi.advanceTimersByTime(ANNOUNCE_INTERVAL_MS));
+    expect(screen.getByRole('status')).toHaveTextContent('Terceira');
+    vi.useRealTimers();
+  });
+
+  it('mesma mensagem seguida é agrupada; depois da vez dela, repete com nó novo', () => {
+    vi.useFakeTimers();
+    render(<LiveRegion />);
+    act(() => {
+      announce('Carrinho atualizado');
+      announce('Carrinho atualizado');
+      announce('Outra');
+    });
     const first = screen.getByRole('status').firstElementChild;
+    act(() => vi.advanceTimersByTime(ANNOUNCE_INTERVAL_MS));
+    // A repetição foi agrupada: a próxima da fila já é "Outra".
+    expect(screen.getByRole('status')).toHaveTextContent('Outra');
+    act(() => vi.advanceTimersByTime(ANNOUNCE_INTERVAL_MS));
+    act(() => announce('Outra'));
     act(() => announce('Carrinho atualizado'));
-    const second = screen.getByRole('status').firstElementChild;
-    expect(second).toHaveTextContent('Carrinho atualizado');
-    expect(second).not.toBe(first);
+    act(() => vi.advanceTimersByTime(ANNOUNCE_INTERVAL_MS));
+    const again = screen.getByRole('status').firstElementChild;
+    expect(again).toHaveTextContent('Carrinho atualizado');
+    expect(again).not.toBe(first);
+    vi.useRealTimers();
+  });
+
+  it('valores com ponto decimal são lidos com vírgula', () => {
+    render(<LiveRegion />);
+    act(() => announce('O preço de Emerald Ape #042 mudou de 1.19 para 1.31 ETH.'));
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'O preço de Emerald Ape #042 mudou de 1,19 para 1,31 ETH.',
+    );
+  });
+
+  it('erro bloqueante vai para a região assertive; o padrão é polite', () => {
+    render(<LiveRegion />);
+    act(() => announce('Pedido criado'));
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
   });
 
   it('para de ouvir ao desmontar', () => {

@@ -21,9 +21,10 @@ const buttonVariants = cva(
       },
       size: {
         sm: 'h-8 px-3 text-caption',
-        default: 'h-10 px-6 text-body',
+        // Mobile: alvo de toque de 44px (SPEC-19).
+        default: 'h-10 px-6 text-body max-md:h-11',
         lg: 'h-12 px-8 text-body-lg',
-        icon: 'size-10',
+        icon: 'size-10 max-md:size-11',
       },
       shape: {
         default: 'rounded-md',

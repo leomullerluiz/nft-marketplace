@@ -46,7 +46,9 @@ export function CollectorProfileForm({
 }: CollectorProfileFormProps) {
   const form = useForm<CollectorProfileValues, unknown, CollectorProfileOutput>({
     resolver: zodResolver(CollectorProfileFormSchema),
-    mode: 'onTouched',
+    // Valida no envio e revalida a cada tecla: erro ao sair do campo empurrava o botão e o clique se perdia.
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
     defaultValues,
   });
   const [formError, setFormError] = useState<string | null>(null);

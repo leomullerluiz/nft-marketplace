@@ -19,6 +19,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { useReturnFocus } from '@/lib/use-return-focus';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import type { Wallet } from '@/contracts';
@@ -65,6 +66,13 @@ export function WalletsPage({ returnTo }: { returnTo?: '/checkout/pagamento' } =
   const [confirmRemove, setConfirmRemove] = useState(false);
   // Marca na hora ao clicar; volta se o servidor recusar.
   const [sameOptimistic, setSameOptimistic] = useState<boolean | null>(null);
+  // Aberto por item de menu: o foco volta ao menu da carteira (ou ao título, se ela saiu).
+  const removeFocusReturn = useReturnFocus(
+    () =>
+      document.querySelector<HTMLElement>(
+        '[aria-label^="Ações da carteira"][data-slot="secondary"]',
+      ) ?? document.getElementById('carteira-secundaria'),
+  );
   const primary = wallets.data?.primary ?? null;
   const secondary = wallets.data?.secondary ?? null;
 
@@ -130,7 +138,11 @@ export function WalletsPage({ returnTo }: { returnTo?: '/checkout/pagamento' } =
             aria-labelledby="carteira-secundaria"
             className="grid gap-6 border-t border-border pt-8"
           >
-            <h2 id="carteira-secundaria" className="text-title font-bold">
+            <h2
+              id="carteira-secundaria"
+              tabIndex={-1}
+              className="text-title font-bold focus:outline-none"
+            >
               Carteira secundária
             </h2>
             <div className="flex items-center gap-3">
@@ -189,7 +201,7 @@ export function WalletsPage({ returnTo }: { returnTo?: '/checkout/pagamento' } =
           </section>
 
           <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
-            <AlertDialogContent>
+            <AlertDialogContent {...removeFocusReturn}>
               <AlertDialogHeader>
                 <AlertDialogTitle>Remover carteira secundária?</AlertDialogTitle>
                 <AlertDialogDescription>

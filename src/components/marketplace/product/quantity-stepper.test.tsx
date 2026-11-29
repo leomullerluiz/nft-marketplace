@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { expectNoA11yViolations } from '@/test/a11y';
 import { QuantityStepper } from './quantity-stepper';
 
 function Controlled({ max = 3, initial = 1, onChange = vi.fn() }) {
@@ -69,5 +70,12 @@ describe('QuantityStepper', () => {
     render(<QuantityStepper value={1} max={3} onChange={vi.fn()} disabled />);
     expect(field()).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Aumentar' })).toBeDisabled();
+  });
+});
+
+describe('QuantityStepper: acessibilidade', () => {
+  it('sem violações do axe (inclusive no limite)', async () => {
+    const { container } = render(<Controlled max={1} />);
+    await expectNoA11yViolations(container);
   });
 });

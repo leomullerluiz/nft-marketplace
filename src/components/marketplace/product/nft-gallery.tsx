@@ -1,5 +1,5 @@
 import { ZoomIn } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { ImageRef } from '@/contracts';
@@ -20,6 +20,7 @@ interface NftGalleryProps {
 export function NftGallery({ images, name, variant = 'default', className }: NftGalleryProps) {
   const [index, setIndex] = useState(0);
   const [zoomed, setZoomed] = useState(false);
+  const zoomButton = useRef<HTMLButtonElement>(null);
   const current = images[index] ?? images[0];
   if (!current) return null;
   const mobile = variant === 'mobile';
@@ -84,6 +85,7 @@ export function NftGallery({ images, name, variant = 'default', className }: Nft
           variant="ghost"
           size="icon"
           aria-label="Ampliar imagem"
+          ref={zoomButton}
           onClick={() => setZoomed(true)}
           className="absolute bottom-3 right-3 rounded-full border border-border bg-card/90 backdrop-blur"
         >
@@ -91,7 +93,14 @@ export function NftGallery({ images, name, variant = 'default', className }: Nft
         </Button>
       </div>
       <Dialog open={zoomed} onOpenChange={setZoomed}>
-        <DialogContent className="max-w-4xl">
+        <DialogContent
+          className="max-w-4xl"
+          // Sem `DialogTrigger`, o Radix não devolve o foco: volta ao "Ampliar imagem".
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            zoomButton.current?.focus();
+          }}
+        >
           <DialogTitle>{name}</DialogTitle>
           <DialogDescription>
             Imagem {index + 1} de {images.length}

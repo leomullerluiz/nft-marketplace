@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import type { QuoteItem } from '@/contracts';
-import { formatEth } from '@/lib/eth';
 import { cn } from '@/lib/utils';
+import { EthAmount } from '../shared/eth-amount';
 
 export interface CheckoutItemsProps {
   /** Itens da cotação (valores como o servidor devolveu). */
@@ -40,7 +40,7 @@ export function CheckoutItems({ items, refreshing = false, className }: Checkout
             <span className="text-caption text-muted-foreground">Edição {item.editionLabel}</span>
           </span>
           <span className={cn('tabular-nums', refreshing && 'skeleton rounded-sm')}>
-            {formatEth(item.lineTotal)}
+            <EthAmount value={item.lineTotal} />
           </span>
         </li>
       ))}

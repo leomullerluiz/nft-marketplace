@@ -3,11 +3,20 @@ import { Drawer as DrawerPrimitive } from 'vaul';
 
 import { cn } from '@/lib/utils';
 
+/**
+ * `autoFocus`: o vaul vem com `false` (o foco ficava fora da gaveta e o foco
+ * preso não funcionava). Aqui o padrão é `true` (SPEC-19).
+ */
 const Drawer = ({
   shouldScaleBackground = true,
+  autoFocus = true,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
-  <DrawerPrimitive.Root shouldScaleBackground={shouldScaleBackground} {...props} />
+  <DrawerPrimitive.Root
+    shouldScaleBackground={shouldScaleBackground}
+    autoFocus={autoFocus}
+    {...props}
+  />
 );
 Drawer.displayName = 'Drawer';
 

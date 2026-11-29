@@ -3,8 +3,9 @@ import { useId, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { NETWORK_LABELS, WALLET_PROVIDER_LABELS, type Order } from '@/contracts';
-import { formatEth, isZero, type EthString } from '@/lib/eth';
+import { isZero } from '@/lib/eth';
 import { cn } from '@/lib/utils';
+import { EthAmount } from '../shared/eth-amount';
 import { AddressText } from '../shared/address-text';
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', {
@@ -26,9 +27,7 @@ export interface TransactionReceiptProps {
   className?: string;
 }
 
-function Amount({ value }: { value: EthString }) {
-  return <span className="whitespace-nowrap tabular-nums">{formatEth(value)}</span>;
-}
+const Amount = EthAmount;
 
 function Band({ children }: { children: ReactNode }) {
   return (

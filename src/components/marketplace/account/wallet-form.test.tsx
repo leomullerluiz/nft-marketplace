@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AccountSubmitResult } from './types';
 import type { WalletFormOutput } from './account-schemas';
 import { WalletForm } from './wallet-form';
+import { expectNoA11yViolations } from '@/test/a11y';
 
 type Submit = (values: WalletFormOutput) => Promise<AccountSubmitResult>;
 const field = (name: string) =>
@@ -65,5 +66,15 @@ describe('WalletForm', () => {
     });
     await user.click(screen.getByRole('button', { name: 'Colar endereço' }));
     await waitFor(() => expect(field('Endereço da carteira')).toHaveValue(`0x${'a'.repeat(40)}`));
+  });
+});
+
+describe('WalletForm: acessibilidade', () => {
+  it('sem violações do axe, vazio e com erros', async () => {
+    const { container } = render(<WalletForm onSubmit={vi.fn()} />);
+    await expectNoA11yViolations(container);
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar carteira' }));
+    await waitFor(() => expect(container.querySelector('[aria-invalid="true"]')).not.toBeNull());
+    await expectNoA11yViolations(container);
   });
 });

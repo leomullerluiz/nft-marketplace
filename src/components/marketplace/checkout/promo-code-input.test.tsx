@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { expectNoA11yViolations } from '@/test/a11y';
 import { PromoCodeInput } from './promo-code-input';
 
 const field = () => screen.getByRole('textbox', { name: 'Código promocional' });
@@ -47,5 +48,16 @@ describe('PromoCodeInput', () => {
     expect(screen.getByText('KURIO10')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Remover cupom KURIO10' }));
     expect(onRemove).toHaveBeenCalled();
+  });
+});
+
+describe('PromoCodeInput: acessibilidade', () => {
+  it('sem violações do axe, com erro e com cupom aplicado', async () => {
+    const { container, rerender } = render(
+      <PromoCodeInput onApply={vi.fn()} onRemove={vi.fn()} error="Este código expirou." />,
+    );
+    await expectNoA11yViolations(container);
+    rerender(<PromoCodeInput onApply={vi.fn()} onRemove={vi.fn()} appliedCode="KURIO10" />);
+    await expectNoA11yViolations(container);
   });
 });

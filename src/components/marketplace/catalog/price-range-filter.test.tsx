@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { eth } from '@/lib/eth';
+import { expectNoA11yViolations } from '@/test/a11y';
 import { PriceRangeFilter } from './price-range-filter';
 
 const BOUNDS = { min: eth('0.02'), max: eth('12.3') };
@@ -76,5 +77,12 @@ describe('PriceRangeFilter', () => {
     rerender(<PriceRangeFilter bounds={BOUNDS} value={{}} onApply={vi.fn()} />);
     expect(minInput()).toHaveValue('0.02');
     expect(maxInput()).toHaveValue('12.3');
+  });
+});
+
+describe('PriceRangeFilter: acessibilidade', () => {
+  it('sem violações do axe', async () => {
+    const { container } = render(<PriceRangeFilter bounds={BOUNDS} value={{}} onApply={vi.fn()} />);
+    await expectNoA11yViolations(container);
   });
 });

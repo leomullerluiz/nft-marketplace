@@ -1,5 +1,6 @@
-import { formatEth, formatEthFull, isEthTruncated, type EthString } from '@/lib/eth';
+import type { EthString } from '@/lib/eth';
 import { cn } from '@/lib/utils';
+import { EthAmount } from '../shared/eth-amount';
 
 export interface PriceTagProps {
   value: EthString;
@@ -18,15 +19,12 @@ export function PriceTag({ value, oldValue, size = 'md', className }: PriceTagPr
       {oldValue && (
         <del className="text-caption font-normal text-muted-foreground">
           <span className="sr-only">Preço anterior: </span>
-          {formatEth(oldValue)}
+          <EthAmount value={oldValue} />
         </del>
       )}
-      <span
-        className="text-accent-foreground"
-        title={isEthTruncated(value) ? formatEthFull(value) : undefined}
-      >
+      <span className="text-accent-foreground">
         {oldValue && <span className="sr-only">Preço atual: </span>}
-        {formatEth(value)}
+        <EthAmount value={value} />
       </span>
     </p>
   );

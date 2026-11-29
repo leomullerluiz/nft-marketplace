@@ -144,3 +144,19 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Barras fixas no rodapé (mobile): o elemento focado ou rolado até a vista
+ * não fica escondido atrás delas (SPEC-19). O valor cobre a barra mais alta
+ * de cada tipo (navegação inferior; resumo do carrinho/pagamento e compra do
+ * detalhe, recolhidos).
+ */
+@media (max-width: 767px) {
+  html:has([data-fixed-bar='nav']) {
+    scroll-padding-bottom: 5.5rem;
+  }
+
+  html:has([data-fixed-bar='action']) {
+    scroll-padding-bottom: 13rem;
+  }
+}

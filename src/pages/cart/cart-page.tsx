@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { PageContainer } from '@/components/layout/basics';
 import { MobileTopBar } from '@/components/layout/mobile-top-bar';
@@ -81,11 +82,28 @@ export function CartPage() {
     />
   );
 
+  // Remover: o foco vai para a próxima linha (ou a anterior); sem linhas, para o título.
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const focusAfterRemove = useRef<string | null | undefined>(undefined);
+  const removeItem = (item: CartItem) => {
+    const index = items.findIndex((entry) => entry.id === item.id);
+    focusAfterRemove.current = (items[index + 1] ?? items[index - 1])?.id ?? null;
+    void cart.removeItem(item.id);
+  };
+  useEffect(() => {
+    const target = focusAfterRemove.current;
+    if (target === undefined) return;
+    focusAfterRemove.current = undefined;
+    const row = target ? document.querySelector<HTMLElement>(`[data-cart-item="${target}"]`) : null;
+    const focusable = row?.querySelector<HTMLElement>('a[href], button:not([disabled])');
+    (focusable ?? titleRef.current)?.focus();
+  }, [cart.data?.items]);
+
   const rowProps = (item: CartItem) => ({
     item,
     lineTotal: lineTotalOf(quote.data, item),
     onQuantityChange: (quantity: number) => void cart.updateQuantity(item.id, quantity),
-    onRemove: () => void cart.removeItem(item.id),
+    onRemove: () => removeItem(item),
     updating: Boolean(cart.pending.update[item.id]) || quote.isStale,
     removing: Boolean(cart.pending.remove[item.id]),
   });
@@ -186,7 +204,9 @@ export function CartPage() {
             </BreadcrumbList>
           </Breadcrumb>
         )}
-        <h1 className="text-display-sm">Carrinho de NFTs</h1>
+        <h1 ref={titleRef} tabIndex={-1} className="text-display-sm focus:outline-none">
+          Carrinho de NFTs
+        </h1>
         {content}
         <NftCarousel
           title="Colecionadores também viram"

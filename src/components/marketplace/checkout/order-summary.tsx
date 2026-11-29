@@ -4,8 +4,8 @@ import { useId, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NETWORK_LABELS, type Quote } from '@/contracts';
-import { formatEth, formatEthFull, isEthTruncated, isZero, type EthString } from '@/lib/eth';
 import { cn } from '@/lib/utils';
+import { EthAmount } from '../shared/eth-amount';
 import { PromoCodeInput, type PromoCodeInputProps } from './promo-code-input';
 
 export interface OrderSummaryProps {
@@ -36,14 +36,7 @@ export interface OrderSummaryProps {
   className?: string;
 }
 
-function Amount({ value, negative = false }: { value: EthString; negative?: boolean }) {
-  return (
-    <span title={isEthTruncated(value) ? formatEthFull(value) : undefined} className="tabular-nums">
-      {negative && !isZero(value) ? '− ' : ''}
-      {formatEth(value)}
-    </span>
-  );
-}
+const Amount = EthAmount;
 
 function Row({
   label,
@@ -182,6 +175,7 @@ export function OrderSummary({
   if (variant === 'mobile') {
     return (
       <section
+        data-fixed-bar="action"
         aria-label="Resumo do pedido"
         className={cn(
           'fixed inset-x-0 bottom-0 z-40 rounded-t-2xl border-t border-border bg-card/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(0,0,0,0.4)] backdrop-blur',

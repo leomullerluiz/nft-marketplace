@@ -82,7 +82,8 @@ describe('OrderReviewDialog', () => {
     const list = screen.getByRole('list', { name: 'Mudanças nos valores' });
     const items = within(list).getAllByRole('listitem');
     expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent('subiu.De 1.19 ETH → para 1.31 ETH');
+    expect(within(items[0]!).getByText('De 1,19 ETH para 1,31 ETH')).toHaveClass('sr-only');
+    expect(items[0]).toHaveTextContent('1.19 ETH → 1.31 ETH');
 
     const confirm = screen.getByRole('button', { name: 'Confirmar compra' });
     expect(confirm).toBeDisabled();

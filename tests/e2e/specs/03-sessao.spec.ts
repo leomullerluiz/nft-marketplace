@@ -228,7 +228,7 @@ test.describe('sessão', () => {
       ),
     );
     expect(storage).not.toContain('u-ana');
-    // Eventos de pedido de ana chegando a bruno: coberto quando o socket do app existir (SPEC-16/18).
+    // Pedido de ana aberto por bruno (acesso negado): `10-eventos.spec.ts`.
   });
 
   test('teclado: abre pelo header, navega pelas abas e Esc devolve o foco @desktop', async ({

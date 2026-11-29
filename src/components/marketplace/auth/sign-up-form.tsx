@@ -36,7 +36,9 @@ const isField = (value: string): value is Field => (FIELDS as readonly string[])
 export function SignUpForm({ onSubmit, pending = false, defaultValues }: SignUpFormProps) {
   const form = useForm<RegisterForm>({
     resolver: zodResolver(RegisterFormSchema),
-    mode: 'onTouched',
+    // Valida no envio e revalida a cada tecla: erro ao sair do campo empurrava o botão e o clique se perdia.
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
     defaultValues: { username: '', email: '', password: '', confirmPassword: '', ...defaultValues },
   });
   const password = useWatch({ control: form.control, name: 'password' }) ?? '';

@@ -129,7 +129,7 @@ export function HeroBanner({
           </div>
         )}
         {count > 1 && (
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex items-center justify-center gap-2 max-md:gap-0">
             {slides?.map((slide, position) => {
               const current = position === index % count;
               return (
@@ -139,7 +139,7 @@ export function HeroBanner({
                   aria-label={`Slide ${position + 1} de ${count}`}
                   aria-current={current ? 'true' : undefined}
                   onClick={() => setIndex(position)}
-                  className="flex size-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex size-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:size-11"
                 >
                   <span
                     aria-hidden="true"

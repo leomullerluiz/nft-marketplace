@@ -32,7 +32,7 @@ export function PromoCard({ promo, className }: PromoCardProps) {
           to="/"
           search={promo.search}
           hash="catalogo"
-          className="inline-flex items-center gap-2 font-bold text-accent-foreground hover:underline"
+          className="inline-flex items-center gap-2 font-bold text-accent-foreground hover:underline max-md:min-h-11"
         >
           Explorar<span className="sr-only">: {promo.title}</span>
           <ArrowRight aria-hidden="true" className="size-4" />

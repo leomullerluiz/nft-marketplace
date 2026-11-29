@@ -46,7 +46,12 @@ export function WalletCard({ wallet, onEdit, onRemove, className }: WalletCardPr
       {(onEdit || onRemove) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label={`Ações da carteira ${wallet.label}`}>
+            <Button
+              variant="ghost"
+              size="icon"
+              data-slot={wallet.slot}
+              aria-label={`Ações da carteira ${wallet.label}`}
+            >
               <MoreVertical />
             </Button>
           </DropdownMenuTrigger>

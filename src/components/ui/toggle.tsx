@@ -15,7 +15,7 @@ const toggleVariants = cva(
           'border border-input-strong bg-transparent text-foreground data-[state=on]:border-primary data-[state=on]:font-bold data-[state=on]:text-accent-foreground data-[state=on]:shadow-[inset_0_0_0_1px_hsl(var(--primary))]',
       },
       size: {
-        default: 'min-h-10 px-3',
+        default: 'min-h-10 px-3 max-md:min-h-11',
         sm: 'min-h-8 px-2.5 text-caption',
         lg: 'min-h-12 px-5',
       },

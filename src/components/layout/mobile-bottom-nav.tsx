@@ -23,6 +23,7 @@ export function MobileBottomNav({ active, cartCount, className }: MobileBottomNa
   const current = (item: MobileNavItem) => (active === item ? ('page' as const) : undefined);
   return (
     <nav
+      data-fixed-bar="nav"
       aria-label="Navegação inferior"
       className={cn(
         'fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden',
