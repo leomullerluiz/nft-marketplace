@@ -86,3 +86,18 @@ Seção "Alterar senha" (formulário separado, botão próprio): Senha atual, No
 - [ ] Alterações persistem após refresh.
 - [ ] Erros de validação do cliente e da API associados aos campos.
 - [ ] Senha nunca exibida/armazenada em claro; formulário de senha limpa os campos após sucesso.
+
+## Notas de implementação (29/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Header após salvar | `SessionStore.updateUser` + `controller.updateUser` (revalida o router) | Nome e avatar do header mudam sem novo login |
+| Resultado das ações | `update`/`changePassword` devolvem `{ ok, error }` com `fieldErrors` por campo | Mesmo padrão da sessão: o formulário marca o campo e move o foco |
+| Conflito de versão | `VERSION_CONFLICT` → revalida e avisa; o formulário recomeça dos valores atuais (`key` = versão) | "Revise e salve novamente" com os dados reais |
+| Avatar | Validação de tipo/tamanho no cliente; preview com `objectURL` durante o envio, revogado no fim e no desmonte; falha volta à imagem anterior | Sem vazamento de memória e sem estado falso |
+| Iniciais após remover | `Avatar` remonta quando a imagem muda | O Radix mantinha o estado "imagem carregada" e as iniciais não voltavam (achado no E2E) |
+| Upload nos testes unitários | O sucesso do upload usa resposta simulada no handler do teste; o envio real fica no E2E | No jsdom o arquivo se perde na conversão do multipart (já documentado na SPEC-05) |
+| Sair com alterações | `useBlocker` com diálogo próprio ("Sair sem salvar?") e aviso do navegador ao fechar a aba | Confirmação acessível em vez de `window.confirm` |
+| ENS | Campo com sufixo `.eth` fixo; regra de 3–63 caracteres com subdomínio (SPEC-04) | O Figma usa "nova.kurio.eth"; a spec cita 3–32 sem subdomínio |
+| Sair | Botão "Sair" da navegação da conta ligado ao logout | Antes não aparecia (sem callback) |
+| Requisitos de senha | Componente `PasswordRequirements` compartilhado entre cadastro e troca de senha | Mesmo texto e regra nos dois lugares |

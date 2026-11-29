@@ -25,10 +25,6 @@ export function OrderStatusPage({ orderId }: { orderId: string }) {
   );
 }
 
-export function ProfilePage() {
-  return <PlaceholderPage title="Perfil do colecionador" spec="SPEC-14" />;
-}
-
 export function WalletsPage() {
   return <PlaceholderPage title="Carteiras" spec="SPEC-15" />;
 }

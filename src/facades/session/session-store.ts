@@ -34,6 +34,8 @@ export interface SessionStore {
   authenticate(auth: AuthResponse): void;
   /** Visitante. `keepStorage`: falha de rede no bootstrap não apaga a sessão salva. */
   setAnonymous(options?: { keepStorage?: boolean }): void;
+  /** Dados do usuário mudaram (perfil salvo): mesmo token e validade. */
+  updateUser(patch: Partial<User>): void;
   /** Só a partir de `authenticated`; devolve o id do usuário que expirou. */
   expire(returnTo: string): string | null;
   /** `expiresAt` já passou (timer atrasado em aba em segundo plano). */
@@ -112,6 +114,10 @@ export function createSessionStore(
       clearTimer();
       if (!options.keepStorage) clearStoredSession();
       set({ status: 'anonymous' }, null);
+    },
+    updateUser(patch) {
+      if (state.status !== 'authenticated') return;
+      set({ ...state, user: { ...state.user, ...patch } }, token);
     },
     expire(returnTo) {
       if (state.status !== 'authenticated') return null;

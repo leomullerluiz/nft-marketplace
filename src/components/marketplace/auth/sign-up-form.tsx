@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, Circle } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
@@ -13,15 +12,10 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  PASSWORD_REQUIREMENTS,
-  RegisterFormSchema,
-  type RegisterForm,
-  type RegisterInput,
-} from '@/contracts';
-import { cn } from '@/lib/utils';
+import { RegisterFormSchema, type RegisterForm, type RegisterInput } from '@/contracts';
 import { FormAlert } from './login-form';
 import { PasswordInput } from './password-input';
+import { PasswordRequirements } from './password-requirements';
 import type { AuthSubmitResult } from './types';
 
 export interface SignUpFormProps {
@@ -34,31 +28,6 @@ export interface SignUpFormProps {
 const FIELDS = ['username', 'email', 'password', 'confirmPassword'] as const;
 type Field = (typeof FIELDS)[number];
 const isField = (value: string): value is Field => (FIELDS as readonly string[]).includes(value);
-
-/** Requisitos da senha em texto (não só cor), atualizados enquanto digita. */
-function PasswordRequirements({ password }: { password: string }) {
-  return (
-    <ul aria-label="Requisitos da senha" className="grid gap-1 text-caption sm:grid-cols-2">
-      {PASSWORD_REQUIREMENTS.map((requirement) => {
-        const met = requirement.test(password);
-        const Icon = met ? Check : Circle;
-        return (
-          <li
-            key={requirement.id}
-            className={cn(
-              'flex items-center gap-1.5',
-              met ? 'text-success' : 'text-muted-foreground',
-            )}
-          >
-            <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-            {requirement.label}
-            <span className="sr-only">{met ? ' (atendido)' : ' (pendente)'}</span>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
 
 /**
  * Nome de usuário, e-mail, senha e confirmação. Conflitos da API

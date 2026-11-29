@@ -67,6 +67,8 @@ export interface SessionController {
   handleExpired(token?: string | null): Promise<void>;
   /** `storage` em `kurio:session` vindo de outra aba. */
   handleStorageChange(newValue: string | null): Promise<void>;
+  /** Perfil salvo: atualiza o usuário da sessão (header) sem novo login. */
+  updateUser(patch: Partial<User>): Promise<void>;
 }
 
 export interface SessionControllerDeps {
@@ -270,6 +272,11 @@ export function createSessionController({
           action: { label: 'Entrar', onClick: () => void navigator.openAuthDialog('entrar') },
         });
       }
+    },
+
+    async updateUser(patch) {
+      store.updateUser(patch);
+      await navigator.revalidate();
     },
 
     async handleStorageChange(newValue) {

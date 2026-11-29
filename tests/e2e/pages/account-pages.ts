@@ -13,6 +13,27 @@ export class ProfilePage extends AccountPage {
   goto() {
     return this.page.goto('/perfil');
   }
+
+  form(): Locator {
+    return this.page.getByRole('form', { name: 'Perfil do colecionador' });
+  }
+
+  passwordForm(): Locator {
+    return this.page.getByRole('form', { name: 'Alterar senha' });
+  }
+
+  /** Campo pelo rótulo (o asterisco de obrigatório é só visual). */
+  field(label: string, scope: Locator = this.page.locator('main')): Locator {
+    return scope.getByLabel(new RegExp(`^${label}\\*?$`));
+  }
+
+  async save(): Promise<void> {
+    await this.form().getByRole('button', { name: 'Salvar' }).click();
+  }
+
+  avatarInput(): Locator {
+    return this.page.getByLabel('Alterar foto');
+  }
 }
 
 /** Carteiras (SPEC-15). */
