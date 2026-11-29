@@ -6,8 +6,8 @@ Marketplace de NFTs com catálogo, detalhe, favoritos, carrinho, pagamento com c
 
 |                 |                                                                                                             |
 | --------------- | ----------------------------------------------------------------------------------------------------------- |
-| Deploy (Vercel) | _URL pública: preencher após o primeiro deploy (ver [Deploy](#deploy))_                                     |
-| Storybook       | mesmo domínio, em `/storybook/` (publicado junto do deploy); local: `npm run storybook`                     |
+| Deploy (Vercel) | https://nft-marketplace-kappa-cyan.vercel.app                                                               |
+| Storybook       | https://nft-marketplace-kappa-cyan.vercel.app/storybook/ (local: `npm run storybook`)                       |
 | Repositório     | https://github.com/leomullerluiz/nft-marketplace                                                            |
 | Arquitetura     | [ARCHITECTURE.md](ARCHITECTURE.md)                                                                          |
 | Contratos       | [docs/contracts.md](docs/contracts.md) (REST) e [docs/events.md](docs/events.md) (tempo real)               |
@@ -196,10 +196,10 @@ Vercel, configurado em [vercel.json](vercel.json): comando `npm run build:deploy
 
 1. Na Vercel, importe o repositório do GitHub (framework "Vite"; o `vercel.json` já define build e saída).
 2. Variáveis de ambiente: nenhuma obrigatória. O build usa o `.env.demo` versionado (sem segredos); se quiser declará-las no projeto, copie os valores de lá.
-3. Depois do deploy, preencha a URL em [Links](#links) e rode a checagem:
+3. Depois do deploy, rode a checagem contra a URL pública:
 
 ```sh
-BASE_URL=https://<seu-deploy>.vercel.app npx playwright test --project=chromium-desktop -g @smoke
+BASE_URL=https://nft-marketplace-kappa-cyan.vercel.app npx playwright test --project=chromium-desktop -g @smoke
 ```
 
 Ela cobre acesso direto e refresh no detalhe, carrinho e 404, o pagamento pedindo login, uma compra completa até o recibo, um evento de preço chegando pelo socket e o Storybook publicado. Manualmente: abra o painel "Mocks", altere o preço de um NFT com o detalhe aberto e veja o aviso chegar.
