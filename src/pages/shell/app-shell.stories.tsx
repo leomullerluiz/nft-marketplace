@@ -31,14 +31,17 @@ type Story = StoryObj<typeof meta>;
 const h1 = (canvas: ReturnType<typeof within>, name: string) =>
   canvas.findByRole('heading', { level: 1, name }, { timeout: 4000 });
 
-/** Início → detalhe → carrinho → pagamento (protegido) → login com `redirect`. */
+/** Início (destaque) → detalhe → carrinho → pagamento (protegido) → login com `redirect`. */
 export const FluxoDeCompraVisitante: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await h1(canvas, 'Seja dono do futuro da arte digital');
 
-    await userEvent.click(canvas.getByRole('link', { name: 'Ver Emerald Ape #042' }));
-    const detail = await h1(canvas, 'Emerald Ape #042');
+    // NFT em destaque, ao lado dos filtros (desktop).
+    await userEvent.click(
+      (await canvas.findAllByRole('link', { name: 'Neon Vessel #552' }, { timeout: 4000 }))[0]!,
+    );
+    const detail = await h1(canvas, 'Neon Vessel #552');
     await waitFor(() => expect(detail).toHaveFocus());
     const nav = canvas.getByRole('navigation', { name: 'Principal' });
     await expect(within(nav).getByRole('link', { name: 'Mercado' })).toHaveAttribute(

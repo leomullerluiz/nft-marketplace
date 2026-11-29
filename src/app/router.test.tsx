@@ -160,18 +160,21 @@ describe('navegação', () => {
     const spy = vi.spyOn(announceModule, 'announce');
     const { user } = await renderAt('/');
     await heading('Seja dono do futuro da arte digital');
-    await user.click(screen.getByRole('link', { name: 'Ver Emerald Ape #042' }));
-    const title = await heading('Emerald Ape #042');
+    const results = await screen.findByRole('list', { name: 'Resultados do catálogo' });
+    const card = within(results).getAllByRole('link')[0]!;
+    const name = card.textContent ?? '';
+    await user.click(card);
+    const title = await heading(name);
     await waitFor(() => expect(title).toHaveFocus());
     expect(title).toHaveAttribute('tabindex', '-1');
-    await waitFor(() => expect(spy).toHaveBeenCalledWith('Emerald Ape #042 — Kurio'));
+    await waitFor(() => expect(spy).toHaveBeenCalledWith(`${name} — Kurio`));
     spy.mockRestore();
   });
 
   it('não move o foco quando só os search params mudam', async () => {
     const { router } = await renderAt('/');
     await heading('Seja dono do futuro da arte digital');
-    const search = screen.getByRole('searchbox', { name: /buscar/i });
+    const search = screen.getByRole('searchbox', { name: 'Buscar NFTs' });
     search.focus();
     await router.navigate({ to: '/', search: { aba: 'novos' } });
     await waitFor(() => expect(currentSearch(router)).toMatchObject({ aba: 'novos' }));
@@ -181,7 +184,7 @@ describe('navegação', () => {
   it('busca do header navega para a Início com o termo', async () => {
     const { router, user } = await renderAt('/carrinho');
     await heading('Carrinho de NFTs');
-    await user.type(screen.getByRole('searchbox', { name: /buscar/i }), 'ape{Enter}');
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar NFTs' }), 'ape{Enter}');
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(currentSearch(router)).toMatchObject({ busca: 'ape' });
     expect(router.state.location.hash).toBe('catalogo');

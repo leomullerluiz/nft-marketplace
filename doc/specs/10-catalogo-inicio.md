@@ -129,3 +129,21 @@ Anúncio `aria-live="polite"`: "60 NFTs encontrados" após cada mudança de resu
 - [ ] Respostas obsoletas abortadas e descartadas.
 - [ ] Skeletons sem CLS (verificado na SPEC-21) e respeitando movimento reduzido.
 - [ ] Layout fiel ao Figma em 1440 e 390; tablet coerente em 768.
+
+## Notas de implementação (28/11/2026)
+
+| Tema | Decisão | Motivo |
+| --- | --- | --- |
+| Loader da rota `/` | `prefetchQuery` sem `await` (catálogo e destaque), com `loaderDeps` = search | Com `await`, a navegação ficaria presa no router: a 1ª carga não mostraria skeletons e a troca de filtro não usaria `keepPreviousData` |
+| `isRefreshing` do catálogo | Só quando há dados anteriores de outra consulta em tela (`isPlaceholderData`) | Refetch em segundo plano dos mesmos dados não esmaece a grade (o axe reprovava o contraste a 60% sem motivo) |
+| Abortar resposta obsoleta | O React Query aborta o `signal` da consulta que perdeu o observador; o teste confere o `signal` entregue ao service | No jsdom o aborto do XHR não chega ao `request.signal` do handler MSW |
+| Busca | Digitação: debounce de 300ms com `replace`; Enter/limpar: na hora com `push` | Histórico não guarda cada tecla |
+| Navegação dos filtros | `resetScroll: false` e `hashScrollIntoView: false`; trocar de página leva ao topo do catálogo e foca o título | Filtrar não pode pular a página para o topo |
+| Abas | `activationMode="manual"` (Enter/Espaço ativam) | Setas não disparam uma busca e uma entrada de histórico por aba |
+| Tamanho da página | 9 a partir de 768px, 10 abaixo (`matchMedia`), também no loader | Grade 3×3 / 2 colunas |
+| Faixa na URL | `min`/`max` tipados como `EthString` no schema; `min > max` em link editado é invertido | A API recusaria a consulta |
+| Título do hero no mobile | Texto visual "Seja dono da cultura digital" (`aria-hidden`); o nome acessível continua o principal | Figma usa títulos diferentes; um único `<h1>` com nome estável |
+| Favoritar e carrinho no card | Favoritar só aparece com `onFavorite` (SPEC-12); "Adicionar ao carrinho" leva ao detalhe até a SPEC-13 | Nunca simular sucesso |
+| Busca nos breakpoints | Header (≥ 1024), campo do catálogo (768–1023), topo da página com o botão Filtros (< 768) | Uma busca visível por largura; formulários `search` com nomes distintos |
+| Layout mobile | Trilhas das grades em `minmax(0,1fr)` | As abas sem quebra alargavam a coluna e criavam rolagem horizontal (achado no E2E: o painel de filtros ficava mais largo que a tela) |
+| Painel de filtros | Área rolável com `min-h-0` | A lista transbordava por cima do botão "Ver N resultados" (achado no E2E mobile) |

@@ -7,25 +7,6 @@ import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { PlaceholderPage } from './shared/placeholder-page';
 
-export function HomePage() {
-  return (
-    <PlaceholderPage
-      title="Seja dono do futuro da arte digital"
-      spec="SPEC-10"
-      description="Descubra NFTs selecionados de criadores emergentes e consagrados."
-    >
-      <Button asChild>
-        <Link to="/nft/$nftId" params={{ nftId: 'emerald-ape-042' }}>
-          Ver Emerald Ape #042
-        </Link>
-      </Button>
-      <Button asChild variant="outline">
-        <Link to="/carrinho">Ir para o carrinho</Link>
-      </Button>
-    </PlaceholderPage>
-  );
-}
-
 export function NftDetailPage({ name, description }: { name: string; description: string }) {
   return (
     <PlaceholderPage

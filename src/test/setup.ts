@@ -68,5 +68,6 @@ globalThis.IntersectionObserver ??= IntersectionObserverStub;
 
 // Restauração de scroll do router chama scrollTo; jsdom só registra "not implemented".
 window.scrollTo = () => {};
+Element.prototype.scrollIntoView ??= () => {};
 // O axe tenta usar canvas na checagem de contraste; sem canvas ele pula essa etapa.
 HTMLCanvasElement.prototype.getContext = () => null;

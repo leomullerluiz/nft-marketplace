@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { EditionIdSchema, NetworkSchema } from '@/contracts';
-import { parseEthInput } from '@/lib/eth';
+import { EthStringSchema, parseEthInput } from '@/lib/eth';
 import { isSafeRedirect } from '@/lib/safe-redirect';
 
 /** Lista em CSV na URL → array; aceita também array (navegação programática). */
@@ -31,7 +31,7 @@ const PriceParamSchema = z
       typeof value === 'string' || typeof value === 'number'
         ? (parseEthInput(String(value)) ?? undefined)
         : undefined,
-    z.string().optional(),
+    EthStringSchema.optional(),
   )
   .catch(undefined);
 

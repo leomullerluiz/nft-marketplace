@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { signUpSearchSchema } from '@/app/search-params';
 import { safeRedirect } from '@/lib/safe-redirect';
-import { HomePage } from '@/pages/placeholders';
+import { HomePage } from '@/pages/home/home-page';
 
 export const Route = createFileRoute('/cadastro')({
   validateSearch: signUpSearchSchema,

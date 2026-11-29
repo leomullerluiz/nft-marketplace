@@ -102,7 +102,12 @@ export function SiteHeader({
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
-          <form role="search" onSubmit={submit} className="hidden lg:block">
+          <form
+            role="search"
+            aria-label="Busca do site"
+            onSubmit={submit}
+            className="hidden lg:block"
+          >
             <label htmlFor="busca-header" className="sr-only">
               Buscar NFTs
             </label>

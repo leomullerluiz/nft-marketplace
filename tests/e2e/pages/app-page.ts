@@ -12,8 +12,9 @@ export abstract class AppPage {
     return this.page.locator('#conteudo').getByRole('heading', { level: 1 });
   }
 
+  /** Pelo nome acessível (a Início tem um título visual diferente no mobile). */
   async expectHeading(name: string | RegExp): Promise<void> {
-    await expect(this.heading()).toHaveText(name);
+    await expect(this.heading()).toHaveAccessibleName(name);
   }
 
   header(): Locator {
